@@ -46,7 +46,10 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:1000',
         ]);
 
-        $slug = $data['slug'] ?: Str::slug($data['name']);
+        $slug = trim((string) ($data['slug'] ?? '')) ?: Str::slug($data['name']);
+        if ($slug === '') {
+            $slug = 'category-'.Str::lower(Str::random(6));
+        }
         // ensure unique
         $slugBase = $slug;
         $i = 1;
@@ -63,6 +66,7 @@ class CategoryController extends Controller
 
         Cache::forget(CacheKeys::allCategories());
         Cache::forget(CacheKeys::categoriesWithPostCount());
+        Cache::forget('sitemap.xml');
 
         return redirect()->route('dashboard.categories.index')->with('success', 'Category created.');
     }
@@ -87,7 +91,10 @@ class CategoryController extends Controller
             'description' => 'nullable|string|max:1000',
         ]);
 
-        $slug = $data['slug'] ?: Str::slug($data['name']);
+        $slug = trim((string) ($data['slug'] ?? '')) ?: Str::slug($data['name']);
+        if ($slug === '') {
+            $slug = 'category-'.Str::lower(Str::random(6));
+        }
         // ensure unique (skip self)
         $slugBase = $slug;
         $i = 1;
@@ -104,6 +111,7 @@ class CategoryController extends Controller
 
         Cache::forget(CacheKeys::allCategories());
         Cache::forget(CacheKeys::categoriesWithPostCount());
+        Cache::forget('sitemap.xml');
 
         return back()->with('success', 'Category updated.');
     }
@@ -114,6 +122,7 @@ class CategoryController extends Controller
 
         Cache::forget(CacheKeys::allCategories());
         Cache::forget(CacheKeys::categoriesWithPostCount());
+        Cache::forget('sitemap.xml');
 
         return back()->with('success', 'Category deleted.');
     }

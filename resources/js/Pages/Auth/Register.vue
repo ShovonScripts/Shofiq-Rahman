@@ -98,7 +98,7 @@ const submit = () => {
 
       <p class="text-center text-sm text-gray-500">
         Already have an account?
-        <Link href="/login" class="text-blue-600 hover:text-blue-800 font-medium transition-colors">Sign in</Link>
+        <Link href="/login" class="text-zinc-900 hover:text-black font-medium transition-colors">Sign in</Link>
       </p>
     </form>
   </GuestLayout>

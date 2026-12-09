@@ -11,11 +11,18 @@ class StoreAuthorAchievementRequest extends FormRequest
         return auth()->check();
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('year') && $this->input('year') !== null) {
+            $this->merge(['year' => trim((string) $this->input('year'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'year' => ['nullable', 'integer', 'min:1', 'max:9999'],
+            'year' => ['nullable', 'string', 'max:32'],
             'description_md' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:64'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:100000'],

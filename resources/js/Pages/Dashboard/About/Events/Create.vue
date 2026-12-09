@@ -102,7 +102,7 @@ const submit = () => {
             <p v-if="form.errors.sort_order" class="text-sm text-red-600 mt-1">{{ form.errors.sort_order }}</p>
           </div>
           <div class="flex items-center">
-            <input id="is_published" v-model="form.is_published" type="checkbox" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 focus:ring-2" />
+            <input id="is_published" v-model="form.is_published" type="checkbox" class="w-4 h-4 text-zinc-900 rounded focus:ring-zinc-900 focus:ring-2" />
             <label for="is_published" class="ml-2 text-sm text-gray-700">Publish this event</label>
           </div>
           <div>

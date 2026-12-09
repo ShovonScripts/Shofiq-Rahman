@@ -17,7 +17,8 @@ class GenreController extends Controller
      */
     public function index()
     {
-        $genres = Genre::orderBy('name')
+        $genres = Genre::withCount('books')
+            ->orderBy('name')
             ->select('id', 'name', 'slug', 'created_at')
             ->paginate(20);
 
@@ -61,6 +62,7 @@ class GenreController extends Controller
         Genre::create($data);
 
         Cache::forget(CacheKeys::allGenres());
+        Cache::forget('sitemap.xml');
 
         return redirect()
             ->route('dashboard.genres.index')
@@ -88,12 +90,26 @@ class GenreController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'slug' => ['required', 'string', 'max:160', 'unique:genres,slug,'.$genre->id],
+            'slug' => ['nullable', 'string', 'max:160', 'unique:genres,slug,'.$genre->id],
         ]);
+
+        if (empty($data['slug'])) {
+            $base = trim(preg_replace('/[^\p{L}\p{N}]+/u', '-', $data['name']), '-') ?: Str::random(6);
+            $slug = $base;
+            $i = 1;
+
+            while (Genre::where('slug', $slug)->where('id', '!=', $genre->id)->exists()) {
+                $slug = $base.'-'.Str::random(4).($i > 1 ? $i : '');
+                $i++;
+            }
+
+            $data['slug'] = $slug;
+        }
 
         $genre->update($data);
 
         Cache::forget(CacheKeys::allGenres());
+        Cache::forget('sitemap.xml');
 
         return redirect()
             ->route('dashboard.genres.index')
@@ -108,6 +124,7 @@ class GenreController extends Controller
         $genre->delete();
 
         Cache::forget(CacheKeys::allGenres());
+        Cache::forget('sitemap.xml');
 
         return redirect()
             ->route('dashboard.genres.index')

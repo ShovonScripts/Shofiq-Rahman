@@ -45,8 +45,8 @@ const formatDate = (date) => {
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
     <div class="card-bangla">
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
+          <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </div>
         <div>
           <p class="text-sm text-muted">Total Events</p>
@@ -104,7 +104,7 @@ const formatDate = (date) => {
           </tr>
           <tr v-for="event in props.events" :key="event.id" class="hover:bg-gray-50 transition-colors duration-150">
             <td class="px-6 py-4">
-              <Link :href="route('dashboard.about.events.edit', event.id)" class="text-gray-900 hover:text-blue-600 font-semibold block">
+              <Link :href="route('dashboard.about.events.edit', event.id)" class="text-gray-900 hover:text-zinc-900 font-semibold block">
                 {{ event.headline }}
               </Link>
               <p v-if="event.description_md" class="text-sm text-muted mt-1 line-clamp-2">{{ event.description_md.substring(0, 120) }}{{ event.description_md.length > 120 ? '...' : '' }}</p>

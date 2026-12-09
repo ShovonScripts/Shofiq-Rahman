@@ -34,7 +34,7 @@ class BookController extends Controller
     public function index()
     {
         $books = Book::where('user_id', Auth::id())
-            ->with('author:id,name')
+            ->with(['author:id,name', 'genres:id,name'])
             ->latest()
             ->paginate(15)
             ->through(fn (Book $b) => [
@@ -46,6 +46,7 @@ class BookController extends Controller
                 'cover_url' => $b->cover_url,
                 'published_at' => optional($b->published_at)->toDateString(),
                 'author_name' => $b->author->name ?? 'Unknown',
+                'genre' => $b->genres->pluck('name')->join(', '),
             ]);
 
         return Inertia::render('Dashboard/Books/Index', ['books' => $books]);
@@ -92,11 +93,13 @@ class BookController extends Controller
             'categories' => ['nullable', 'string', 'max:500'],
             'genre_ids' => ['sometimes', 'array'],
             'genre_ids.*' => ['integer', 'exists:genres,id'],
+            'category_ids' => ['sometimes', 'array'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
 
             // ✅ NEW: links validation
             'links' => ['sometimes', 'array'],
             'links.*.label' => ['nullable', 'string', 'max:100'],
-            'links.*.url' => ['nullable', 'string', 'max:2048'],
+            'links.*.url' => ['nullable', 'string', 'max:255'],
             'links.*.is_primary' => ['nullable', 'boolean'],
             'links.*.sort_order' => ['nullable', 'integer'],
         ]);
@@ -143,7 +146,11 @@ class BookController extends Controller
                 } else {
                     $termSyncService->syncGenres($book, (string) ($validated['genres'] ?? ''));
                 }
-                $termSyncService->syncCategories($book, (string) ($validated['categories'] ?? ''));
+                if ($request->has('category_ids') && is_array($request->input('category_ids'))) {
+                    $book->categories()->sync($request->input('category_ids'));
+                } else {
+                    $termSyncService->syncCategories($book, (string) ($validated['categories'] ?? ''));
+                }
 
                 $this->syncPurchaseLinks($book, $validated['links'] ?? $request->input('links', []));
             });
@@ -314,13 +321,17 @@ class BookController extends Controller
     {
         $this->authorize('delete', $book);
 
-        if ($book->cover) {
-            Storage::disk('public')->delete($book->cover);
-        }
+        $cover = $book->cover;
 
         $book->delete();
 
+        if ($cover) {
+            Storage::disk('public')->delete($cover);
+        }
+
         Cache::forget(CacheKeys::latestBooks());
+        Cache::forget(CacheKeys::allCategories());
+        Cache::forget(CacheKeys::allGenres());
         Cache::forget('rss.items');
         Cache::forget('sitemap.xml');
 

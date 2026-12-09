@@ -1,13 +1,25 @@
 <script setup>
+import { watch } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { useToast } from '@/Composables/useToast'
 
-const { toasts, removeToast } = useToast()
+const { toasts, addToast, removeToast } = useToast()
+const page = usePage()
+
+watch(
+  () => page.props.flash,
+  (flash) => {
+    if (flash?.success) addToast(flash.success, 'success')
+    if (flash?.error) addToast(flash.error, 'error')
+  },
+  { immediate: true, deep: true }
+)
 
 const typeStyles = {
   success: 'bg-green-600 text-white',
   error: 'bg-red-600 text-white',
   warning: 'bg-yellow-500 text-white',
-  info: 'bg-blue-600 text-white',
+  info: 'bg-zinc-900 text-white',
 }
 
 const typeIcons = {
@@ -25,17 +37,19 @@ const typeIcons = {
         <div
           v-for="toast in toasts"
           :key="toast.id"
+          :role="toast.type === 'error' ? 'alert' : 'status'"
           class="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-sm font-medium transition-all"
           :class="typeStyles[toast.type] || typeStyles.info"
         >
-          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
             <path :d="typeIcons[toast.type] || typeIcons.info" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
           <span class="flex-1">{{ toast.message }}</span>
           <button
+            type="button"
             @click="removeToast(toast.id)"
-            class="shrink-0 p-0.5 rounded hover:bg-white/20 transition-colors"
-            aria-label="Dismiss"
+            class="shrink-0 p-0.5 rounded hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors"
+            aria-label="Dismiss notification"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />

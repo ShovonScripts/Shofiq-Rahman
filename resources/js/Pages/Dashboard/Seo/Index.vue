@@ -26,7 +26,6 @@ const form = useForm({
 const submit = () => {
   form.patch('/dashboard/seo', {
     preserveScroll: true,
-    onSuccess: () => form.reset(),
   })
 }
 
@@ -208,7 +207,7 @@ const pages = [
             <tbody class="divide-y divide-gray-50">
               <tr v-for="p in pages" :key="p.name">
                 <td class="px-4 sm:px-6 py-3">
-                  <a :href="p.route" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm font-medium">{{ p.name }}</a>
+                  <a :href="p.route" target="_blank" class="text-zinc-900 hover:text-black text-sm font-medium">{{ p.name }}</a>
                 </td>
                 <td class="px-4 sm:px-6 py-3 text-sm text-gray-700">
                   {{ p.name === 'Home' ? (form.meta_title || seo.meta_title || 'Site Title') : `${p.name} — ${form.meta_title || seo.meta_title || 'Site Title'}` }}

@@ -29,10 +29,6 @@ export default {
         router.visit('/login')
         return
       }
-      if (!page.props.auth.user.email_verified_at) {
-        router.visit('/verify-email')
-        return
-      }
 
       loading.value = true
       error.value = ''
@@ -47,8 +43,6 @@ export default {
       } catch (failure) {
         if (failure.response?.status === 401) {
           router.visit('/login')
-        } else if (failure.response?.status === 403) {
-          router.visit('/verify-email')
         } else {
           error.value = 'লাইক করতে সমস্যা হয়েছে! আবার চেষ্টা করুন।'
         }
@@ -65,7 +59,7 @@ export default {
 <template>
   <div class="inline-flex items-center gap-2">
     <button
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2"
       :class="liked ? 'bg-red-50 text-red-600 border border-red-200 hover:bg-red-100' : 'bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100'"
       @click="toggle"
       :disabled="loading"

@@ -10,7 +10,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-transparent">
     <Head>
       <title>সকল ক্যাটেগরি</title>
       <meta name="description" content="লেখার সকল ক্যাটেগরির তালিকা" />
@@ -56,7 +56,7 @@ defineProps({
             class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden card-bangla-hover group block p-5 sm:p-6"
           >
             <div class="flex items-center justify-between gap-4">
-              <h2 class="heading-bangla text-lg sm:text-xl font-semibold text-ink group-hover:text-blue-600 transition-colors">
+              <h2 class="heading-bangla text-lg sm:text-xl font-semibold text-ink group-hover:text-zinc-900 transition-colors">
                 {{ cat.name }}
               </h2>
               <span class="badge-bangla badge-bangla-muted whitespace-nowrap">
@@ -69,7 +69,7 @@ defineProps({
 
       <!-- CTA -->
       <section v-if="categories.length" class="px-3 sm:px-0 mt-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 shadow-sm">
+        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-purple-50 border border-zinc-200 shadow-sm">
           <div class="px-4 sm:px-8 py-6 text-center">
             <h3 class="heading-bangla heading-bangla-3 mb-2">লেখা পড়ুন</h3>
             <p class="text-muted mb-6 font-sans">সকল লেখা ব্রাউজ করুন</p>

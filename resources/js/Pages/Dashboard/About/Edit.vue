@@ -211,7 +211,7 @@ const submit = () => {
       <!-- Status & Submit -->
       <div class="flex items-center justify-between pt-6 border-t border-gray-200 px-6">
         <div class="flex items-center">
-          <input id="is_active" type="checkbox" v-model="form.is_active" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2" />
+          <input id="is_active" type="checkbox" v-model="form.is_active" class="w-4 h-4 text-zinc-900 bg-gray-100 border-gray-300 rounded focus:ring-zinc-900 focus:ring-2" />
           <label for="is_active" class="ml-2 text-sm font-medium text-gray-700">Profile is active and visible to public</label>
         </div>
         <button type="submit" :disabled="form.processing" class="btn-bangla btn-bangla-primary flex items-center gap-2 px-6">

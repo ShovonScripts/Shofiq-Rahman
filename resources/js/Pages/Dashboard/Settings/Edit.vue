@@ -62,8 +62,14 @@ const save = () => {
       preserveScroll: true,
       forceFormData: true,
       onSuccess: () => {
-        if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
-        if (faviconPreview.value) URL.revokeObjectURL(faviconPreview.value)
+        if (logoPreview.value) {
+          URL.revokeObjectURL(logoPreview.value)
+          logoPreview.value = null
+        }
+        if (faviconPreview.value) {
+          URL.revokeObjectURL(faviconPreview.value)
+          faviconPreview.value = null
+        }
         settings.logo = null
         settings.favicon = null
       },
@@ -131,7 +137,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.site_name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors.site_name }"
                 placeholder="Your Website Name"
                 required
@@ -149,7 +155,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.tagline"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 placeholder="Your website tagline"
               />
             </div>
@@ -159,7 +165,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.rss_title"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors.rss_title }"
                 placeholder="RSS Feed Title"
                 required
@@ -178,7 +184,7 @@ const sendTestEmail = () => {
             <textarea
               v-model="settings.comment_policy"
               rows="4"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
               placeholder="Your comment policy for users"
             ></textarea>
           </div>
@@ -198,7 +204,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.mail_from_name"
                 type="text"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors.mail_from_name }"
                 placeholder="Sender Name"
                 required
@@ -216,7 +222,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.mail_from_address"
                 type="email"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors.mail_from_address }"
                 placeholder="sender@example.com"
                 required
@@ -245,7 +251,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.social_links.facebook"
                 type="url"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors['social_links.facebook'] }"
                 placeholder="https://facebook.com/yourpage"
               />
@@ -262,7 +268,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.social_links.twitter"
                 type="url"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors['social_links.twitter'] }"
                 placeholder="https://x.com/yourhandle"
               />
@@ -279,7 +285,7 @@ const sendTestEmail = () => {
               <input
                 v-model="settings.social_links.youtube"
                 type="url"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 :class="{ 'border-red-300': settings.errors['social_links.youtube'] }"
                 placeholder="https://youtube.com/@yourchannel"
               />
@@ -308,7 +314,7 @@ const sendTestEmail = () => {
                 type="file"
                 accept=".svg,.png,.jpg,.jpeg,.webp,.ico"
                 @change="onLogoChange"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100"
                 :class="{ 'border-red-300': settings.errors.logo }"
               />
               <p class="text-xs text-gray-500 mt-1">SVG, PNG, JPG, WEBP, ICO • Max 2MB</p>
@@ -339,7 +345,7 @@ const sendTestEmail = () => {
                 type="file"
                 accept=".ico,.png,.svg,.jpg,.jpeg,.webp"
                 @change="onFaviconChange"
-                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100"
                 :class="{ 'border-red-300': settings.errors.favicon }"
               />
               <p class="text-xs text-gray-500 mt-1">ICO, PNG, SVG, JPG, WEBP • Max 1MB</p>
@@ -371,7 +377,7 @@ const sendTestEmail = () => {
           <div></div> <!-- Spacer -->
           <button 
             :disabled="settings.processing" 
-            class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="inline-flex items-center px-6 py-3 bg-zinc-900 text-white font-medium rounded-lg hover:bg-black focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg v-if="settings.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -405,7 +411,7 @@ const sendTestEmail = () => {
               type="email"
               placeholder="your@email.com"
               v-model="testEmailForm.to"
-              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
               :class="{ 'border-red-300': testEmailForm.errors.to }"
             />
             <div v-if="testEmailForm.errors.to" class="text-sm text-red-600 mt-2 flex items-center">
@@ -419,7 +425,7 @@ const sendTestEmail = () => {
           <div class="flex items-end">
             <button 
               :disabled="testEmailForm.processing" 
-              class="inline-flex items-center px-6 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full justify-center"
+              class="inline-flex items-center px-6 py-2.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-full justify-center"
             >
               <svg v-if="testEmailForm.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-gray-700" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>

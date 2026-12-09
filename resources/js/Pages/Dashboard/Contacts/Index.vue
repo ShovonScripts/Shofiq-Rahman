@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { ref } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Head, Link, router } from '@inertiajs/vue3'
@@ -14,7 +14,11 @@ const props = defineProps({
 // ✅ Delete Message
 function destroy(id) {
   if (confirm('Are you sure you want to delete this message?')) {
-    router.delete(`/dashboard/contacts/${id}`, { preserveScroll: true })
+    busyId.value = id
+    router.delete(`/dashboard/contacts/${id}`, {
+      preserveScroll: true,
+      onFinish: () => { busyId.value = null },
+    })
   }
 }
 
@@ -26,15 +30,16 @@ function toggleStatus(id, currentStatus) {
   } else {
     newStatus = 'read';
   }
-  
+
+  busyId.value = id
   router.patch(`/dashboard/contacts/${id}`, { 
     status: newStatus 
   }, { 
     preserveScroll: true,
     onSuccess: () => {
-      // Refresh the page to get updated data
       router.reload({ only: ['messages'] })
-    }
+    },
+    onFinish: () => { busyId.value = null },
   })
 }
 
@@ -53,8 +58,8 @@ function formatDate(date) {
 // ✅ Get status color - Handle both 'new' and 'unread' statuses
 function getStatusColor(status) {
   const statusMap = {
-    'new': { bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-500' },
-    'unread': { bg: 'bg-blue-100', text: 'text-blue-800', dot: 'bg-blue-500' },
+    'new': { bg: 'bg-zinc-100', text: 'text-black', dot: 'bg-zinc-800' },
+    'unread': { bg: 'bg-zinc-100', text: 'text-black', dot: 'bg-zinc-800' },
     'read': { bg: 'bg-green-100', text: 'text-green-800', dot: 'bg-green-500' },
     'replied': { bg: 'bg-purple-100', text: 'text-purple-800', dot: 'bg-purple-500' },
     'archived': { bg: 'bg-gray-100', text: 'text-gray-800', dot: 'bg-gray-500' }
@@ -103,7 +108,7 @@ const hasReply = (message) => {
         <h1 class="text-2xl font-bold text-gray-900">Contact Messages</h1>
         <p class="text-gray-600 mt-1">Manage messages from website visitors</p>
       </div>
-      <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+      <div class="inline-flex items-center px-4 py-2 bg-zinc-100 text-black rounded-full text-sm font-medium">
         Total {{ messages.total }} Messages
       </div>
     </div>
@@ -125,8 +130,8 @@ const hasReply = (message) => {
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
       <div class="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <div class="flex items-center">
-          <div class="bg-blue-100 p-3 rounded-lg mr-4">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="bg-zinc-100 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
             </svg>
           </div>
@@ -139,8 +144,8 @@ const hasReply = (message) => {
 
       <div class="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <div class="flex items-center">
-          <div class="bg-blue-100 p-3 rounded-lg mr-4">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="bg-zinc-100 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
@@ -223,7 +228,7 @@ const hasReply = (message) => {
               v-for="message in messages.data" 
               :key="message.id" 
               class="hover:bg-gray-50 transition-colors duration-150"
-              :class="(message.status === 'unread' || message.status === 'new') ? 'bg-blue-50' : ''"
+              :class="(message.status === 'unread' || message.status === 'new') ? 'bg-zinc-100' : ''"
             >
               <td class="px-3 py-3 sm:px-6 sm:py-4">
                 <div class="flex items-start">
@@ -239,7 +244,7 @@ const hasReply = (message) => {
                     <p class="text-sm text-gray-600 truncate">
                       {{ message.email }}
                     </p>
-                    <p v-if="message.phone" class="text-sm text-blue-600">
+                    <p v-if="message.phone" class="text-sm text-zinc-900">
                       {{ message.phone }}
                     </p>
                   </div>
@@ -266,10 +271,12 @@ const hasReply = (message) => {
               </td>
 
               <td class="px-3 py-3 sm:px-6 sm:py-4">
-                <span
-                  class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium capitalize cursor-pointer"
+                <button
+                  type="button"
+                  class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium capitalize cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
                   :class="[getStatusColor(message.status).bg, getStatusColor(message.status).text]"
-                  @click="toggleStatus(message.id, message.status)" :disabled="busyId === message.id"
+                  @click="toggleStatus(message.id, message.status)"
+                  :disabled="busyId === message.id"
                   :title="(message.status === 'unread' || message.status === 'new') ? 'Mark as read' : 'Mark as unread'"
                 >
                   <span 
@@ -277,7 +284,7 @@ const hasReply = (message) => {
                     :class="getStatusColor(message.status).dot"
                   ></span>
                   {{ getStatusText(message.status) }}
-                </span>
+                </button>
               </td>
 
               <td class="px-3 py-3 sm:px-6 sm:py-4">
@@ -290,7 +297,7 @@ const hasReply = (message) => {
                 <div class="flex justify-end gap-2">
                   <Link
                     :href="`/dashboard/contacts/${message.id}`"
-                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                   >
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -327,7 +334,7 @@ const hasReply = (message) => {
           <Link
             v-if="messages.prev_page_url"
             :href="messages.prev_page_url"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
             preserve-scroll
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,7 +346,7 @@ const hasReply = (message) => {
           <Link
             v-if="messages.next_page_url"
             :href="messages.next_page_url"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
             preserve-scroll
           >
             Next

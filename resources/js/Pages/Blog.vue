@@ -129,7 +129,7 @@ export default {
           <button
             type="button"
             class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-            :class="pickedGenres.length === 0 ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+            :class="pickedGenres.length === 0 ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
             @click="pickedGenres.length ? clearFilters() : null"
             :aria-pressed="pickedGenres.length === 0"
           >
@@ -142,7 +142,7 @@ export default {
             :key="g.slug"
             type="button"
             class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[12px] sm:text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-            :class="pickedGenres.includes(g.slug) ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+            :class="pickedGenres.includes(g.slug) ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
             @click="toggleGenre(g.slug)"
             :aria-pressed="pickedGenres.includes(g.slug)"
           >
@@ -154,7 +154,7 @@ export default {
         <div v-if="hasFilters" class="mt-3 sm:mt-4">
           <button
             type="button"
-            class="text-blue-600 hover:text-blue-800 text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
+            class="text-zinc-900 hover:text-black text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
             @click="clearFilters"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -186,7 +186,7 @@ export default {
               loading="lazy"
               decoding="async"
             />
-            <div v-else class="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 grid place-items-center">
+            <div v-else class="w-full h-full bg-gradient-to-br from-zinc-100 to-stone-200 grid place-items-center">
               <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
@@ -195,7 +195,7 @@ export default {
 
           <!-- Body -->
           <div class="p-3 sm:p-5 flex flex-col flex-1">
-            <h3 class="heading-bangla text-base sm:text-lg mb-1.5 line-clamp-2 group-hover:text-blue-600 transition-colors">
+            <h3 class="heading-bangla text-base sm:text-lg mb-1.5 line-clamp-2 group-hover:text-zinc-900 transition-colors">
               <Link :href="`/lekha/${p.slug}`" class="hover:no-underline focus-bangla rounded">
                 {{ p.title }}
               </Link>
@@ -250,7 +250,7 @@ export default {
             <!-- Read More -->
             <Link
               :href="`/lekha/${p.slug}`"
-              class="inline-flex items-center mt-3 sm:mt-4 text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
+              class="inline-flex items-center mt-3 sm:mt-4 text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
             >
               সম্পূর্ণ পড়ুন
               <svg class="w-4 h-4 ml-1 transform group-hover/readmore:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -293,7 +293,7 @@ export default {
       aria-label="পৃষ্ঠা নেভিগেশন"
     >
       <div class="px-3 sm:px-0 flex justify-center">
-        <div class="flex items-center space-x-1 bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-200 p-1.5 sm:p-2">
+        <div class="flex flex-wrap items-center justify-center gap-1 bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-200 p-1.5 sm:p-2">
           <button
             v-for="(link, i) in posts.links"
             :key="i"
@@ -301,16 +301,16 @@ export default {
             class="min-w-[2.25rem] sm:min-w-[2.5rem] h-9 sm:h-10 flex items-center justify-center rounded-md sm:rounded-lg text-sm font-medium transition-all duration-200 focus-bangla font-sans"
             :class="[
               link.active
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-zinc-900 text-white shadow-sm'
                 : !link.url
-                  ? 'text-gray-300 cursor-not-allowed'
+                  ? 'text-gray-400 cursor-not-allowed'
                   : 'text-gray-700 hover:bg-gray-100',
               link.label.includes('Previous') || link.label.includes('Next') ? 'px-2.5 sm:px-3' : 'px-2'
             ]"
             :disabled="!link.url || link.active || submitting"
             :aria-current="link.active ? 'page' : undefined"
             @click.prevent="go(link)"
-          >{{ link.label }}</button>
+          >{{ link.label.includes('Previous') ? '← পূর্ববর্তী' : link.label.includes('Next') ? 'পরবর্তী →' : link.label }}</button>
         </div>
       </div>
     </nav>
@@ -319,7 +319,7 @@ export default {
          CTA (compact)
          ========================= -->
     <section v-if="posts?.data?.length" class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 mt-8 sm:mt-12 mb-10 sm:mb-16">
-      <div class="px-3 sm:px-0 rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 sm:border-blue-200 shadow-sm">
+      <div class="px-3 sm:px-0 rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
         <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
           <h3 class="heading-bangla text-xl sm:text-2xl mb-2 sm:mb-3">আরও কন্টেন্ট এক্সপ্লোর করুন</h3>
           <p class="text-muted mb-5 sm:mb-6 font-sans text-sm sm:text-base">সাহিত্যকর্ম সম্পর্কে আরও জানুন</p>

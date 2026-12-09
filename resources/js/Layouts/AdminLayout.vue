@@ -144,11 +144,11 @@ export default {
     onTouchEnd(e) {
       const touchEndX = e.changedTouches[0].clientX
       const diff = this.touchStartX - touchEndX
-      // Swipe left to open (started from left edge), swipe right to close
+      // Swipe right to open (started from left edge), swipe left to close
       if (Math.abs(diff) > 50) {
-        if (diff > 0 && this.touchStartX < 60 && !this.isSidebarOpen) {
+        if (diff < 0 && this.touchStartX < 60 && !this.isSidebarOpen) {
           this.isSidebarOpen = true
-        } else if (diff < 0 && this.isSidebarOpen) {
+        } else if (diff > 0 && this.isSidebarOpen) {
           this.isSidebarOpen = false
         }
       }
@@ -194,7 +194,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50 flex">
+  <div class="min-h-screen bg-gray-50 flex relative z-[1]">
     <!-- Sidebar Overlay (Mobile) -->
     <div
       v-if="isSidebarOpen"
@@ -213,7 +213,7 @@ export default {
       <div class="flex-shrink-0 px-5 py-5 border-b border-gray-100">
         <div class="flex items-center gap-3">
           <div class="flex-shrink-0">
-            <div class="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center">
+            <div class="w-9 h-9 bg-zinc-900 rounded-lg flex items-center justify-center">
               <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
@@ -238,24 +238,24 @@ export default {
                 v-for="item in section.items"
                 :key="item.path"
                 :href="item.href"
-                class="nav-item group relative flex items-center gap-2 sm:gap-3 rounded-lg px-2 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/50"
+                class="nav-item group relative flex items-center gap-2 sm:gap-3 rounded-lg px-2 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition-all duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-900/50"
                 :class="isActive(item.path)
-                  ? 'bg-gradient-to-br from-blue-50 to-indigo-50/50 text-blue-700 border-l-3 border-blue-500 shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-3 border-transparent'"
+                  ? 'bg-gradient-to-br from-zinc-100 to-zinc-50 text-zinc-900 border-l-4 border-zinc-900 shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-4 border-transparent'"
                 :aria-current="isActive(item.path) ? 'page' : undefined"
                 @click="closeSidebar"
               >
                 <!-- Icon - filled when active, outline when idle -->
                 <svg class="h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-all duration-150"
                      :class="isActive(item.path)
-                       ? 'text-blue-600 bg-blue-100/60 p-0.5 rounded'
+                       ? 'text-zinc-900 bg-zinc-100/60 p-0.5 rounded'
                        : 'text-gray-400 group-hover:text-gray-600'"
                      fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
                   <path :d="iconPath(item.icon)"/>
                 </svg>
                 <span class="truncate">{{ item.label }}</span>
                 <!-- Small dot indicator for active -->
-                <span v-if="isActive(item.path)" class="absolute right-2 sm:right-3 w-1.5 h-1.5 rounded-full bg-blue-500 sm:hidden"></span>
+                <span v-if="isActive(item.path)" class="absolute right-2 sm:right-3 w-1.5 h-1.5 rounded-full bg-zinc-800 sm:hidden"></span>
               </Link>
             </div>
           </div>
@@ -287,7 +287,7 @@ export default {
             <button
               id="sidebarToggle"
               @click="toggleSidebar"
-              class="lg:hidden p-2 -ml-1.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              class="lg:hidden p-2 -ml-1.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900/50"
               aria-controls="adminSidebar"
               :aria-expanded="isSidebarOpen"
               aria-label="Toggle sidebar"
@@ -307,8 +307,9 @@ export default {
             <!-- View Site (icon only on mobile, icon+text on sm+) -->
             <Link
               href="/"
-              class="inline-flex items-center px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              class="inline-flex items-center px-2 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
               title="View Site"
+              aria-label="View public site"
             >
               <svg class="w-4 h-4 sm:mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -322,7 +323,7 @@ export default {
               <button
                 id="profileDropdownButton"
                 @click="toggleProfileDropdown"
-                class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900"
                 aria-haspopup="menu"
                 :aria-expanded="isProfileDropdownOpen"
                 aria-controls="profileDropdownMenu"
@@ -434,11 +435,6 @@ aside nav::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
 /* Transitions for smoother sidebar toggle */
 aside {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Sidebar overlay fade */
-div[role="complementary"][v-if="isSidebarOpen"] {
-  transition: opacity 0.3s ease-in-out;
 }
 
 /* Truncate with ellipsis that works across breakpoints */

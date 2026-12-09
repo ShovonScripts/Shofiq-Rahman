@@ -59,14 +59,19 @@ class AuthorEventController extends Controller
     {
         $data = $request->validated();
 
+        $oldImage = $event->image_path;
+        $newImage = null;
+
         if ($request->hasFile('image')) {
-            if ($event->image_path) {
-                Storage::disk('public')->delete($event->image_path);
-            }
-            $data['image_path'] = $request->file('image')->store('author-events', 'public');
+            $newImage = $request->file('image')->store('author-events', 'public');
+            $data['image_path'] = $newImage;
         }
 
         $event->update($data);
+
+        if ($newImage && $oldImage && $oldImage !== $newImage) {
+            Storage::disk('public')->delete($oldImage);
+        }
         Cache::forget(CacheKeys::aboutProfile());
 
         return redirect()->route('dashboard.about.events.index')->with('success', 'Event updated.');

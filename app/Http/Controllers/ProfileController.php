@@ -25,7 +25,7 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'notify_new_comments' => (bool) ($user->notify_new_comments ?? true),
             ],
-            'mustVerifyEmail' => $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail,
+            'mustVerifyEmail' => false,
             'status' => session('status'),
         ]);
     }
@@ -50,10 +50,6 @@ class ProfileController extends Controller
 
         if (array_key_exists('notify_new_comments', $data)) {
             $user->notify_new_comments = (bool) $data['notify_new_comments'];
-        }
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
         }
 
         $user->save();

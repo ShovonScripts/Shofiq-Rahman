@@ -14,7 +14,7 @@ const metaDesc = `ধরন "${props.genre?.name}"-এর প্রকাশি�
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
+  <div class="min-h-screen bg-transparent">
     <Head>
       <title>ধরন: {{ genre?.name ?? '' }}</title>
       <meta name="description" :content="metaDesc" />
@@ -68,7 +68,7 @@ const metaDesc = `ধরন "${props.genre?.name}"-এর প্রকাশি�
           <div class="px-4 sm:px-8 py-6">
             <div class="flex items-start justify-between gap-4 mb-4">
               <h2
-                class="heading-bangla text-xl sm:text-2xl font-semibold text-ink flex-1 group-hover:text-blue-600 transition-colors"
+                class="heading-bangla text-xl sm:text-2xl font-semibold text-ink flex-1 group-hover:text-zinc-900 transition-colors"
                 itemprop="headline"
               >
                 <Link :href="`/lekha/${p.slug}`" class="hover:no-underline focus-bangla rounded" itemprop="url">
@@ -116,7 +116,7 @@ const metaDesc = `ধরন "${props.genre?.name}"-এর প্রকাশি�
 
               <Link
                 :href="`/lekha/${p.slug}`"
-                class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200 group/readmore focus-bangla rounded font-sans"
+                class="inline-flex items-center text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore focus-bangla rounded font-sans"
               >
                 পড়ুন
                 <svg class="w-4 h-4 ml-1 transform group-hover/readmore:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,7 +167,7 @@ const metaDesc = `ধরন "${props.genre?.name}"-এর প্রকাশি�
 
       <!-- CTA -->
       <section v-if="posts?.data?.length" class="px-3 sm:px-0 mt-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 shadow-sm">
+        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-purple-50 border border-zinc-200 shadow-sm">
           <div class="px-4 sm:px-8 py-6 text-center">
             <h3 class="heading-bangla heading-bangla-3 mb-2">আরও এক্সপ্লোর করুন</h3>
             <p class="text-muted mb-6 font-sans">বিভিন্ন বিষয় ও ধরনের লেখা পড়ুন</p>

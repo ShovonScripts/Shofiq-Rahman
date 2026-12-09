@@ -51,10 +51,10 @@ class SettingController extends Controller
         // --- Normalize social URLs so users can type without scheme (e.g., facebook.com/you) ---
         $links = (array) $request->input('social_links', []);
         $normalize = function ($url) {
-            if (! $url) {
+            $u = trim((string) $url);
+            if ($u === '') {
                 return null;
             }
-            $u = trim((string) $url);
             // allow "@handle" for YouTube new handles? keep as plain url requirement, but normalize scheme
             if (! preg_match('~^https?://~i', $u)) {
                 $u = 'https://'.$u;
@@ -106,26 +106,38 @@ class SettingController extends Controller
 
         // === File uploads (storage/app/public/brand) ===
         if ($request->hasFile('logo')) {
+            $oldLogo = Setting::get('site_logo_url');
             $file = $request->file('logo');
-            $ext = $file->getClientOriginalExtension();
+            $ext = $file->extension() ?: $file->getClientOriginalExtension();
             $name = 'logo_'.time().'.'.$ext;
 
             $dest = storage_path('app/public/brand');
-            if (!is_dir($dest)) mkdir($dest, 0755, true);
+            if (! is_dir($dest)) {
+                mkdir($dest, 0755, true);
+            }
             $file->move($dest, $name);
             Setting::set('site_logo_url', 'storage/brand/'.$name);
+            if ($oldLogo && str_starts_with($oldLogo, 'storage/brand/')) {
+                @unlink(storage_path('app/public/'.substr($oldLogo, strlen('storage/'))));
+            }
             Log::info('Site logo uploaded', ['path' => 'storage/brand/'.$name]);
         }
 
         if ($request->hasFile('favicon')) {
+            $oldFavicon = Setting::get('site_favicon_url');
             $file = $request->file('favicon');
-            $ext = $file->getClientOriginalExtension();
+            $ext = $file->extension() ?: $file->getClientOriginalExtension();
             $name = 'favicon_'.time().'.'.$ext;
 
             $dest = storage_path('app/public/brand');
-            if (!is_dir($dest)) mkdir($dest, 0755, true);
+            if (! is_dir($dest)) {
+                mkdir($dest, 0755, true);
+            }
             $file->move($dest, $name);
             Setting::set('site_favicon_url', 'storage/brand/'.$name);
+            if ($oldFavicon && str_starts_with($oldFavicon, 'storage/brand/')) {
+                @unlink(storage_path('app/public/'.substr($oldFavicon, strlen('storage/'))));
+            }
             Log::info('Site favicon uploaded', ['path' => 'storage/brand/'.$name]);
         }
 

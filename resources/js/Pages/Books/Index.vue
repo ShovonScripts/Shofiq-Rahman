@@ -124,7 +124,7 @@ export default {
         <button
           type="button"
           class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-          :class="pickedGenres.length === 0 ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+          :class="pickedGenres.length === 0 ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
           @click="pickedGenres.length ? clearFilters() : null"
           aria-pressed="pickedGenres.length === 0"
         >
@@ -137,7 +137,7 @@ export default {
           :key="g.slug"
           type="button"
           class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-          :class="pickedGenres.includes(g.slug) ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+          :class="pickedGenres.includes(g.slug) ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
           @click="toggleGenre(g.slug)"
           :aria-pressed="pickedGenres.includes(g.slug)"
         >
@@ -149,7 +149,7 @@ export default {
       <div v-if="hasFilters" class="px-3 sm:px-0 mt-3 sm:mt-4">
         <button
           type="button"
-          class="text-blue-600 hover:text-blue-800 text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
+          class="text-zinc-900 hover:text-black text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
           @click="clearFilters"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -204,7 +204,7 @@ export default {
 
           <!-- Body -->
           <div class="p-3.5 sm:p-6 flex flex-col flex-1">
-            <h2 class="heading-bangla text-base sm:text-lg mb-1.5 sm:mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
+            <h2 class="heading-bangla text-base sm:text-lg mb-1.5 sm:mb-2 line-clamp-2 group-hover:text-zinc-900 transition-colors">
               <Link :href="`/books/${b.slug}`" class="hover:no-underline focus-bangla rounded">
                 {{ b.title }}
               </Link>
@@ -236,7 +236,7 @@ export default {
             <!-- Read More -->
             <Link
               :href="`/books/${b.slug}`"
-              class="inline-flex items-center mt-3 sm:mt-4 text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
+              class="inline-flex items-center mt-3 sm:mt-4 text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
             >
               বিস্তারিত দেখুন
               <svg class="w-4 h-4 ml-1 transform group-hover/readmore:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -277,7 +277,7 @@ export default {
       aria-label="পৃষ্ঠা নেভিগেশন"
     >
       <div class="px-3 sm:px-0 flex justify-center">
-        <div class="flex items-center space-x-1 bg-white rounded-xl shadow-sm border border-gray-200 p-2">
+        <div class="flex flex-wrap items-center justify-center gap-1 bg-white rounded-xl shadow-sm border border-gray-200 p-2">
           <button
             v-for="(link, i) in books.links"
             :key="i"
@@ -285,16 +285,16 @@ export default {
             class="min-w-[2.5rem] h-10 flex items-center justify-center rounded-lg text-sm font-medium transition-all duration-200 focus-bangla font-sans"
             :class="[
               link.active
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-zinc-900 text-white shadow-sm'
                 : !link.url
-                  ? 'text-gray-300 cursor-not-allowed'
+                  ? 'text-gray-400 cursor-not-allowed'
                   : 'text-gray-700 hover:bg-gray-100',
               link.label.includes('Previous') || link.label.includes('Next') ? 'px-3' : 'px-2'
             ]"
             :disabled="!link.url || link.active || submitting"
             :aria-current="link.active ? 'page' : undefined"
             @click.prevent="go(link)"
-          >{{ link.label }}</button>
+          >{{ link.label.includes('Previous') ? '← পূর্ববর্তী' : link.label.includes('Next') ? 'পরবর্তী →' : link.label }}</button>
         </div>
       </div>
     </nav>

@@ -14,11 +14,13 @@ class AdminUserSeeder extends Seeder
         $admin = User::where('email', 'admin@example.com')->first();
 
         if (! $admin) {
-            User::create([
+            User::forceCreate([
                 'name' => 'Administrator',
                 'email' => 'admin@example.com',
                 'password' => Hash::make('password123'), // 🔑 লগইন পাসওয়ার্ড
                 'role' => 'admin', // তোমার User টেবিলে যদি 'role' কলাম থাকে
+                'is_active' => true,
+                'email_verified_at' => now(),
             ]);
 
             $this->command->info('✅ Admin user created: admin@example.com / password123');

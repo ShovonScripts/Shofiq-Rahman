@@ -2,17 +2,12 @@
 
 namespace Database\Seeders;
 
-use App\Models\AuthorAchievement;
-use App\Models\AuthorEvent;
-use App\Models\AuthorProfile;
 use App\Models\Book;
 use App\Models\BookLink;
 use App\Models\Category;
-use App\Models\Comment;
 use App\Models\ContactMessage;
 use App\Models\Genre;
 use App\Models\HomeBanner;
-use App\Models\Like;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -24,35 +19,38 @@ class DemoDataSeeder extends Seeder
         $this->command->info('Seeding demo data...');
 
         $admin = User::where('email', 'admin@example.com')->first();
-        if (!$admin) {
-            $admin = User::create([
+        if (! $admin) {
+            $admin = User::forceCreate([
                 'name' => 'Shofiq Rahman',
                 'email' => 'admin@example.com',
                 'password' => bcrypt('password123'),
                 'role' => 'admin',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]);
         }
 
         $author = User::where('email', 'author@writer.bd')->first();
-        if (!$author) {
-            $author = User::create([
+        if (! $author) {
+            $author = User::forceCreate([
                 'name' => 'লেখক',
                 'email' => 'author@writer.bd',
                 'password' => bcrypt('author123'),
                 'role' => 'author',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]);
         }
 
         $reader = User::where('email', 'reader@writer.bd')->first();
-        if (!$reader) {
-            $reader = User::create([
+        if (! $reader) {
+            $reader = User::forceCreate([
                 'name' => 'পাঠক',
                 'email' => 'reader@writer.bd',
                 'password' => bcrypt('reader123'),
                 'role' => 'reader',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]);
         }
 
@@ -374,16 +372,12 @@ class DemoDataSeeder extends Seeder
 
         foreach ($posts as $post) {
             foreach ($comments as $comment) {
-                Comment::firstOrCreate(
+                $post->comments()->firstOrCreate(
                     [
-                        'commentable_id' => $post->id,
-                        'commentable_type' => Post::class,
                         'user_id' => $comment['user_id'],
                         'body' => $comment['body'],
                     ],
                     $comment + [
-                        'commentable_id' => $post->id,
-                        'commentable_type' => Post::class,
                         'created_at' => now()->subDays(rand(1, 14)),
                     ]
                 );
@@ -392,10 +386,8 @@ class DemoDataSeeder extends Seeder
         }
 
         foreach ($books as $book) {
-            Comment::firstOrCreate(
+            $book->comments()->firstOrCreate(
                 [
-                    'commentable_id' => $book->id,
-                    'commentable_type' => Book::class,
                     'user_id' => $reader->id,
                     'body' => 'বইটির বিবরণ পড়ে খুবই আগ্রহী হলাম। শীঘ্রই সংগ্রহ করব।',
                 ],
@@ -403,8 +395,6 @@ class DemoDataSeeder extends Seeder
                     'user_id' => $reader->id,
                     'body' => 'বইটির বিবরণ পড়ে খুবই আগ্রহী হলাম। শীঘ্রই সংগ্রহ করব।',
                     'is_approved' => true,
-                    'commentable_id' => $book->id,
-                    'commentable_type' => Book::class,
                     'created_at' => now()->subDays(rand(1, 7)),
                 ]
             );
@@ -419,20 +409,16 @@ class DemoDataSeeder extends Seeder
 
         foreach ($posts as $i => $post) {
             if ($i % 2 === 0) {
-                Like::firstOrCreate([
+                $post->likes()->firstOrCreate([
                     'user_id' => $reader->id,
-                    'likeable_id' => $post->id,
-                    'likeable_type' => Post::class,
                 ]);
             }
         }
 
         foreach ($books as $i => $book) {
             if ($i % 2 === 0) {
-                Like::firstOrCreate([
+                $book->likes()->firstOrCreate([
                     'user_id' => $reader->id,
-                    'likeable_id' => $book->id,
-                    'likeable_type' => Book::class,
                 ]);
             }
         }

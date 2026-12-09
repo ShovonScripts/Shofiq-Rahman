@@ -55,7 +55,7 @@ class PostController extends Controller
                 'genres' => $p->genres->map(fn ($g) => ['name' => $g->name, 'slug' => $g->slug]),
             ]);
 
-        $allGenres = Cache::remember(CacheKeys::allGenres(), now()->addMinutes(30), fn () => Genre::orderBy('name')->get(['name', 'slug'])
+        $allGenres = Cache::remember(CacheKeys::allGenres(), now()->addMinutes(30), fn () => Genre::orderBy('name')->get(['id', 'name', 'slug'])
         );
 
         // ✅ Home নয়, এখন Blog পেজ রেন্ডার করব
@@ -235,7 +235,7 @@ class PostController extends Controller
                 'genres' => $p->genres->map(fn ($g) => ['name' => $g->name, 'slug' => $g->slug]),
             ]);
 
-        $allGenres = Cache::remember(CacheKeys::allGenres(), now()->addMinutes(30), fn () => Genre::orderBy('name')->get(['name', 'slug'])
+        $allGenres = Cache::remember(CacheKeys::allGenres(), now()->addMinutes(30), fn () => Genre::orderBy('name')->get(['id', 'name', 'slug'])
         );
 
         return Inertia::render('Search', [

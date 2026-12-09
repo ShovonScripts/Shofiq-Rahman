@@ -31,21 +31,29 @@ class AuthorProfileController extends Controller
         $data = $request->validated();
 
         $profile = AuthorProfile::firstOrNew();
-        // Handle file uploads
+        $oldAvatar = $profile->avatar_path;
+        $oldCover = $profile->cover_path;
+        $newAvatar = null;
+        $newCover = null;
+
+        // Store new files before removing old ones
         if ($request->hasFile('avatar')) {
-            if ($profile->avatar_path) {
-                Storage::disk('public')->delete($profile->avatar_path);
-            }
-            $data['avatar_path'] = $request->file('avatar')->store('authors', 'public');
+            $newAvatar = $request->file('avatar')->store('authors', 'public');
+            $data['avatar_path'] = $newAvatar;
         }
         if ($request->hasFile('cover')) {
-            if ($profile->cover_path) {
-                Storage::disk('public')->delete($profile->cover_path);
-            }
-            $data['cover_path'] = $request->file('cover')->store('authors', 'public');
+            $newCover = $request->file('cover')->store('authors', 'public');
+            $data['cover_path'] = $newCover;
         }
 
         $profile->fill($data)->save();
+
+        if ($newAvatar && $oldAvatar && $oldAvatar !== $newAvatar) {
+            Storage::disk('public')->delete($oldAvatar);
+        }
+        if ($newCover && $oldCover && $oldCover !== $newCover) {
+            Storage::disk('public')->delete($oldCover);
+        }
 
         Cache::forget(CacheKeys::aboutProfile());
 

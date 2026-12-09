@@ -28,29 +28,32 @@ class AuthorProfileSeeder extends Seeder
         ]);
 
         // Sample achievements
-        AuthorAchievement::insert([
+        foreach ([
             [
-                'author_profile_id' => $profile->id,
                 'title' => 'Book Launch: Digital Dreams',
                 'year' => '2021',
                 'description_md' => 'Released my first poetry book exploring life and code.',
                 'sort_order' => 10,
-                'created_at' => now(), 'updated_at' => now(),
             ],
             [
-                'author_profile_id' => $profile->id,
                 'title' => 'Creative Innovator Award',
                 'year' => '2023',
                 'description_md' => 'Recognised for contributions in literature and digital storytelling.',
                 'sort_order' => 20,
-                'created_at' => now(), 'updated_at' => now(),
             ],
-        ]);
+        ] as $achievement) {
+            AuthorAchievement::firstOrCreate(
+                [
+                    'author_profile_id' => $profile->id,
+                    'title' => $achievement['title'],
+                ],
+                $achievement
+            );
+        }
 
         // Sample life events
-        AuthorEvent::insert([
+        foreach ([
             [
-                'author_profile_id' => $profile->id,
                 'headline' => 'First Poetry Recital',
                 'happened_at' => '2019-05-14',
                 'location' => 'Dhaka, Bangladesh',
@@ -58,10 +61,8 @@ class AuthorProfileSeeder extends Seeder
                 'image_path' => null,
                 'sort_order' => 20,
                 'is_published' => true,
-                'created_at' => now(), 'updated_at' => now(),
             ],
             [
-                'author_profile_id' => $profile->id,
                 'headline' => 'Moved to London',
                 'happened_at' => '2020-11-01',
                 'location' => 'London, UK',
@@ -69,8 +70,15 @@ class AuthorProfileSeeder extends Seeder
                 'image_path' => null,
                 'sort_order' => 10,
                 'is_published' => true,
-                'created_at' => now(), 'updated_at' => now(),
             ],
-        ]);
+        ] as $event) {
+            AuthorEvent::firstOrCreate(
+                [
+                    'author_profile_id' => $profile->id,
+                    'headline' => $event['headline'],
+                ],
+                $event
+            );
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\BookLinkClick;
 use App\Models\BookPurchaseLink;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,11 @@ class BookLinkController extends Controller
      */
     public function go(Request $request, BookPurchaseLink $link): RedirectResponse
     {
+        $book = Book::published()->select('id', 'slug', 'title')->find($link->book_id);
+        if (! $book) {
+            abort(404);
+        }
+
         // 1) Get raw URL safely
         $raw = (string) ($link->url ?? '');
         $url = trim($raw);

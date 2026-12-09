@@ -175,7 +175,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-bg text-ink transition-colors duration-200">
+  <div class="min-h-screen flex flex-col bg-transparent text-ink transition-colors duration-200 relative z-[1]">
     <!-- Global Meta Tags -->
     <Head>
       <meta name="keywords" :content="seo.meta_keywords" />
@@ -189,12 +189,12 @@ export default {
 
     <!-- Skip to content -->
     <a href="#main-content"
-       class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-blue-600 text-white px-3 py-2 rounded-lg font-sans">
+       class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-zinc-900 text-white px-3 py-2 rounded-lg font-sans">
       মূল কন্টেন্টে যান
     </a>
 
     <!-- Top Nav -->
-    <nav class="bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-50">
+    <nav class="bg-[#f8f5ee]/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
           <!-- Brand -->
@@ -215,8 +215,8 @@ export default {
                     :data-active="isActive(item.path)"
                     class="nav-link-bangla"
                     :class="isActive(item.path)
-                      ? 'text-blue-700 bg-blue-50 shadow-inner'
-                      : 'text-gray-700 hover:text-blue-700 hover:bg-gray-100'">
+                      ? 'text-zinc-900 bg-zinc-100 shadow-inner'
+                      : 'text-gray-700 hover:text-zinc-900 hover:bg-gray-100'">
                 {{ item.label }}
               </Link>
             </template>
@@ -233,7 +233,7 @@ export default {
             <!-- Search -->
             <form @submit.prevent="search" class="relative ml-2">
               <input v-model="searchQuery" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="খোঁজ"
-                class="w-48 pl-9 pr-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder:text-gray-400 font-sans" />
+                class="w-48 pl-9 pr-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 placeholder:text-gray-400 font-sans" />
               <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
                 <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -246,7 +246,7 @@ export default {
               <button @click="toggleUserDropdown"
                       class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 focus-bangla"
                       aria-haspopup="true" :aria-expanded="isUserDropdownOpen">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white grid place-items-center text-sm font-semibold">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-zinc-1000 to-purple-600 text-white grid place-items-center text-sm font-semibold">
                   {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
                 </div>
                 <div class="hidden lg:block text-left">
@@ -302,7 +302,7 @@ export default {
 
             <!-- Auth CTA -->
             <Link v-else href="/login"
-                  class="ml-2 inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 focus-bangla font-sans">
+                  class="ml-2 inline-flex items-center px-4 py-2 rounded-lg bg-zinc-900 text-white text-sm font-medium hover:bg-black focus-bangla font-sans">
               <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
               </svg>
@@ -314,6 +314,7 @@ export default {
           <div class="md:hidden flex items-center gap-1">
             <button id="mobile-menu-button" @click="toggleMobileMenu"
               class="inline-flex items-center justify-center p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus-bangla"
+              aria-label="মেনু খুলুন বা বন্ধ করুন"
               aria-controls="primary-navigation" :aria-expanded="isMobileMenuOpen">
               <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path v-if="!isMobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -331,8 +332,8 @@ export default {
                     :class="[
                       'flex items-center px-4 py-3 rounded-lg text-base font-medium font-sans',
                       isActive(item.path)
-                        ? 'text-blue-700 bg-blue-50 border border-blue-200'
-                        : 'text-gray-700 hover:text-blue-700 hover:bg-gray-100'
+                        ? 'text-zinc-900 bg-zinc-100 border border-zinc-200'
+                        : 'text-gray-700 hover:text-zinc-900 hover:bg-gray-100'
                     ]">
                 {{ item.label }}
               </Link>
@@ -349,7 +350,7 @@ export default {
             <div class="px-4 py-3">
               <form @submit.prevent="search" class="relative">
                 <input v-model="searchQuery" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="খোঁজ"
-                  class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder:text-gray-400 font-sans" />
+                  class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 placeholder:text-gray-400 font-sans" />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -361,7 +362,7 @@ export default {
             <div v-if="user" class="pt-4 border-t border-gray-200">
               <div class="px-4 py-2 text-sm text-muted font-sans">লগইন করেছেন</div>
               <div class="flex items-center gap-3 px-4 py-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white grid place-items-center font-semibold">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-zinc-1000 to-purple-600 text-white grid place-items-center font-semibold">
                   {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
                 </div>
                 <div>
@@ -390,7 +391,7 @@ export default {
             </div>
 
             <Link v-else href="/login" @click="closeMobileMenu"
-                  class="flex items-center justify-center mx-4 mt-2 px-4 py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 font-sans">
+                  class="flex items-center justify-center mx-4 mt-2 px-4 py-3 rounded-lg bg-zinc-900 text-white font-medium hover:bg-black font-sans">
               লগইন
             </Link>
           </div>
@@ -429,11 +430,11 @@ export default {
 
           <div class="flex items-center gap-4">
             <a v-if="socialLinks.facebook" :href="socialLinks.facebook" target="_blank" rel="noopener noreferrer"
-               class="text-muted hover:text-blue-600 p-2 rounded-lg hover:bg-gray-100 focus-bangla" aria-label="Facebook">
+               class="text-muted hover:text-zinc-900 p-2 rounded-lg hover:bg-gray-100 focus-bangla" aria-label="Facebook">
               <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
             </a>
             <a v-if="socialLinks.twitter" :href="socialLinks.twitter" target="_blank" rel="noopener noreferrer"
-               class="text-muted hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 focus-bangla" aria-label="Twitter/X">
+               class="text-muted hover:text-zinc-600 p-2 rounded-lg hover:bg-gray-100 focus-bangla" aria-label="Twitter/X">
               <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
             </a>
             <a v-if="socialLinks.youtube" :href="socialLinks.youtube" target="_blank" rel="noopener noreferrer"
@@ -448,16 +449,28 @@ export default {
 
 <div class="text-center text-muted text-sm font-sans">
   © {{ currentYear }} {{ brandName }}. সর্বস্বত্ব সংরক্ষিত।
-  <div class="mt-2">
-    <a 
-      href="https://prodo.top" 
-      target="_blank" 
+  <div class="mt-2 inline-flex flex-wrap items-center justify-center gap-1 text-xs text-gray-500">
+    <span>Crafted by</span>
+    <a
+      href="https://prodo.top/"
+      target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 transition-colors duration-200"
+      class="inline-flex items-center gap-0.5 font-medium text-gray-600 hover:text-gray-800 transition-colors duration-200 focus-bangla rounded"
     >
-      Crafted by 
-      <span class="font-medium text-gray-600">ProDo</span>
-      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <span>ProDo</span>
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+      </svg>
+    </a>
+    <span>by</span>
+    <a
+      href="https://jis.prodo.top/"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-0.5 font-medium text-gray-600 hover:text-gray-800 transition-colors duration-200 focus-bangla rounded"
+    >
+      <span>Shovon</span>
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
       </svg>
     </a>

@@ -4,12 +4,12 @@ import AdminLayout from '@/Layouts/AdminLayout.vue'
 
 defineOptions({ layout: AdminLayout })
 
-const props = defineProps({ category: Object })
+const props = defineProps({ item: Object })
 
 const form = useForm({
-  name: props.category.name || '',
-  slug: props.category.slug || '',
-  description: props.category.description || '',
+  name: props.item?.name || '',
+  slug: props.item?.slug || '',
+  description: props.item?.description || '',
 })
 
 const slugify = (s) =>
@@ -22,7 +22,7 @@ const onNameBlur = () => {
 }
 
 const submit = () => {
-  form.put(`/dashboard/categories/${props.category.id}`, { preserveScroll: true })
+  form.put(`/dashboard/categories/${props.item.id}`, { preserveScroll: true })
 }
 </script>
 

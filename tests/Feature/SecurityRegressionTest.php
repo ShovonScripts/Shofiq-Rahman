@@ -93,17 +93,6 @@ class SecurityRegressionTest extends TestCase
         );
     }
 
-    public function test_unverified_accounts_cannot_access_verified_routes(): void
-    {
-        $user = User::factory()->author()->unverified()->create();
-        $post = Post::factory()->published()->create();
-        $this->actingAs($user)->get(route('dashboard'))->assertRedirect(route('verification.notice'));
-        $this->postJson(route('likes.toggle'), ['type' => 'post', 'id' => $post->id])->assertForbidden();
-        $this->postJson(route('comments.store'), ['type' => 'post', 'id' => $post->id, 'body' => 'Hello'])->assertForbidden();
-        $this->assertDatabaseCount('likes', 0);
-        $this->assertDatabaseCount('comments', 0);
-    }
-
     public function test_inactive_accounts_cannot_log_in(): void
     {
         $user = User::factory()->inactive()->create();
@@ -112,15 +101,15 @@ class SecurityRegressionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_changing_email_revokes_verification_without_resetting_omitted_preferences(): void
+    public function test_changing_email_does_not_reset_omitted_preferences(): void
     {
         $user = $this->authorUser(['notify_new_comments' => true]);
         $this->actingAs($user)->patch(route('profile.update'), [
             'name' => $user->name, 'email' => 'changed@example.com',
         ])->assertSessionHasNoErrors()->assertRedirect(route('profile.edit'));
-        $this->assertNull($user->fresh()->email_verified_at);
+        $this->assertSame('changed@example.com', $user->fresh()->email);
         $this->assertTrue($user->fresh()->notify_new_comments);
-        $this->get(route('dashboard'))->assertRedirect(route('verification.notice'));
+        $this->get(route('dashboard'))->assertOk();
     }
 
     public function test_authors_cannot_moderate_or_list_comments_on_other_authors_content(): void

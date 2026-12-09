@@ -1,23 +1,52 @@
-﻿<script setup>
+<script setup>
 import { ref } from 'vue'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 
 defineOptions({ layout: AdminLayout })
 
 const deleting = ref(null)
+const pendingDeleteId = ref(null)
+let searchTimer = null
 
-const props = defineProps({ categories: { type: Object, default: () => ({ data: [], total: 0, from: 0, to: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null }) } })
+const onSearchInput = (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => {
+    router.get('/dashboard/categories', { q: value }, { preserveState: true, preserveScroll: true })
+  }, 300)
+}
+
+const props = defineProps({ items: { type: Object, default: () => ({ data: [], total: 0, from: 0, to: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null }) } })
 
 const destroy = (id) => {
-  if (confirm('Are you sure you want to delete this category?')) {
-    router.delete(`/dashboard/categories/${id}`, { preserveScroll: true })
-  }
+  pendingDeleteId.value = id
+}
+
+const confirmDelete = () => {
+  if (!pendingDeleteId.value || deleting.value) return
+  const id = pendingDeleteId.value
+  deleting.value = id
+  router.delete(`/dashboard/categories/${id}`, {
+    preserveScroll: true,
+    onFinish: () => {
+      deleting.value = null
+      pendingDeleteId.value = null
+    },
+  })
 }
 </script>
 
 <template>
   <Head title="Categories Management" />
+  <ConfirmModal
+    :show="pendingDeleteId !== null"
+    title="Delete Category"
+    message="Are you sure you want to delete this category? This action cannot be undone."
+    :processing="deleting !== null"
+    @confirm="confirmDelete"
+    @cancel="pendingDeleteId = null"
+  />
 
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -43,12 +72,12 @@ const destroy = (id) => {
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:p-6 mb-8">
     <div class="card-bangla">
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+        <div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
+          <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
         </div>
         <div>
           <p class="text-sm text-muted">Total Categories</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.categories.total }}</p>
+          <p class="text-2xl font-bold text-gray-900">{{ props.items.total }}</p>
         </div>
       </div>
     </div>
@@ -59,7 +88,7 @@ const destroy = (id) => {
         </div>
         <div>
           <p class="text-sm text-muted">Active Categories</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.categories.total }}</p>
+          <p class="text-2xl font-bold text-gray-900">{{ props.items.total }}</p>
         </div>
       </div>
     </div>
@@ -70,7 +99,7 @@ const destroy = (id) => {
         </div>
         <div>
           <p class="text-sm text-muted">Last Added</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.categories.data[0]?.name || '—' }}</p>
+          <p class="text-2xl font-bold text-gray-900">{{ props.items.data[0]?.name || '—' }}</p>
         </div>
       </div>
     </div>
@@ -79,14 +108,15 @@ const destroy = (id) => {
   <!-- Search -->
   <div class="card-bangla mb-8">
     <div class="p-4 sm:p-6">
-      <form @submit.prevent="$page.visit('/dashboard/categories')" class="flex flex-col sm:flex-row gap-4">
+      <form @submit.prevent="router.get('/dashboard/categories', { q: $page.props.filters?.q || '' }, { preserveState: true, preserveScroll: true })" class="flex flex-col sm:flex-row gap-4">
         <div class="flex-1">
           <input
             :value="$page.props.filters?.q || ''"
-            @input="e => $page.visit('/dashboard/categories', { data: { q: e.target.value }, preserveState: true, preserveScroll: true })"
+            @input="e => onSearchInput(e.target.value)"
             type="text"
             class="input-bangla"
             placeholder="Search categories by name or slug..."
+            aria-label="Search categories"
           />
         </div>
       </form>
@@ -106,7 +136,7 @@ const destroy = (id) => {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="!props.categories.data.length">
+          <tr v-if="!props.items.data.length">
             <td colspan="4" class="px-6 py-12 text-center">
               <div class="flex flex-col items-center justify-center text-gray-500">
                 <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
@@ -115,11 +145,11 @@ const destroy = (id) => {
               </div>
             </td>
           </tr>
-          <tr v-for="category in props.categories.data" :key="category.id" class="hover:bg-gray-50 transition-colors duration-150">
+          <tr v-for="category in props.items.data" :key="category.id" class="hover:bg-gray-50 transition-colors duration-150">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
                 </div>
                 <span class="text-gray-900 font-semibold">{{ category.name }}</span>
               </div>
@@ -151,14 +181,14 @@ const destroy = (id) => {
   </div>
 
   <!-- Pagination -->
-  <div v-if="props.categories.prev_page_url || props.categories.next_page_url" class="mt-6 px-3 sm:px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="text-sm text-muted">Showing {{ props.categories.from }} to {{ props.categories.to }} of {{ props.categories.total }} results</div>
+  <div v-if="props.items.prev_page_url || props.items.next_page_url" class="mt-6 px-3 sm:px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="text-sm text-muted">Showing {{ props.items.from }} to {{ props.items.to }} of {{ props.items.total }} results</div>
     <div class="flex gap-2">
-      <Link v-if="props.categories.prev_page_url" :href="props.categories.prev_page_url" class="btn-bangla btn-bangla-ghost text-sm flex items-center gap-1" preserve-scroll>
+      <Link v-if="props.items.prev_page_url" :href="props.items.prev_page_url" class="btn-bangla btn-bangla-ghost text-sm flex items-center gap-1" preserve-scroll>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         Previous
       </Link>
-      <Link v-if="props.categories.next_page_url" :href="props.categories.next_page_url" class="btn-bangla btn-bangla-ghost text-sm flex items-center gap-1" preserve-scroll>
+      <Link v-if="props.items.next_page_url" :href="props.items.next_page_url" class="btn-bangla btn-bangla-ghost text-sm flex items-center gap-1" preserve-scroll>
         Next
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </Link>

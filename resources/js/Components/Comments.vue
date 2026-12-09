@@ -62,11 +62,11 @@ function destroy(id) {
   <section class="mt-6">
     <h3 class="text-base font-semibold text-gray-900 mb-3">মন্তব্য</h3>
 
-    <form v-if="$page.props.auth?.user?.email_verified_at" @submit.prevent="submit" class="mb-4">
+    <form v-if="$page.props.auth?.user" @submit.prevent="submit" class="mb-4">
       <textarea
         v-model="form.body"
         rows="3"
-        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
         :class="{ 'border-red-400': errors.body }"
         placeholder="আপনার মতামত…"
         aria-label="মন্তব্য লিখুন"
@@ -76,7 +76,7 @@ function destroy(id) {
       <div class="mt-2 flex items-center gap-2">
         <button
           type="submit"
-          class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          class="inline-flex items-center gap-1.5 px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-medium hover:bg-black disabled:opacity-50 transition-colors"
           :disabled="submitting"
         >
           <svg v-if="submitting" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -88,8 +88,7 @@ function destroy(id) {
       </div>
       <p v-if="errors.submit" class="text-sm text-red-600 mt-1">{{ errors.submit }}</p>
     </form>
-    <p v-else-if="$page.props.auth?.user" class="text-sm text-gray-500">মন্তব্য করতে আগে <a href="/verify-email" class="text-blue-600 underline">ইমেইল যাচাই</a> করুন।</p>
-    <p v-else class="text-sm text-gray-500">কমেন্ট করতে <a href="/login" class="text-blue-600 hover:text-blue-800 underline">লগইন</a> করুন।</p>
+    <p v-else class="text-sm text-gray-600">মন্তব্য করতে <Link href="/login" class="text-zinc-900 hover:text-black underline">লগইন</Link> করুন।</p>
 
     <div v-if="items?.length" class="space-y-3">
       <div v-for="c in items" :key="c.id" class="border border-gray-200 rounded-lg p-3">

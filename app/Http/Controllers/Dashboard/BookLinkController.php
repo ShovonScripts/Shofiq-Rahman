@@ -24,7 +24,7 @@ class BookLinkController extends Controller
 
         $data = $request->validate([
             'label' => ['required', 'string', 'max:120'],
-            'url' => ['required', 'url', 'max:1000'],
+            'url' => ['required', 'url:http,https', 'max:255'],
             'is_primary' => ['sometimes', 'boolean'],
         ]);
 
@@ -62,7 +62,7 @@ class BookLinkController extends Controller
 
         $data = $request->validate([
             'label' => ['required', 'string', 'max:120'],
-            'url' => ['required', 'url', 'max:1000'],
+            'url' => ['required', 'url:http,https', 'max:255'],
             'is_primary' => ['sometimes', 'boolean'],
         ]);
 

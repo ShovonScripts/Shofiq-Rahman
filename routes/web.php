@@ -203,10 +203,10 @@ Route::get('/go/book-link/{link}', [PublicBookLinkController::class, 'go'])
 */
 // Main dashboard index (Ziggy-friendly) → author/admin only
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified', \App\Http\Middleware\EnsureAdmin::class.':author'])
+    ->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureActiveUser::class])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
@@ -219,7 +219,7 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 // Entire dashboard area → author/admin only
-Route::middleware(['auth', 'verified', \App\Http\Middleware\EnsureAdmin::class.':author'])
+Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
     ->prefix('dashboard')
     ->name('dashboard.')
     ->group(function () {
@@ -338,12 +338,12 @@ Route::middleware(['auth', 'verified', \App\Http\Middleware\EnsureAdmin::class.'
 | Comments & Likes (public auth actions)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'verified', 'throttle:10,1'])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureActiveUser::class, 'throttle:10,1'])->group(function () {
     Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::post('/likes/toggle', [LikeController::class, 'toggle'])->name('likes.toggle');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureActiveUser::class])->group(function () {
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy')->whereNumber('comment');
 });
 

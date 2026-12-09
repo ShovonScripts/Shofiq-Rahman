@@ -156,13 +156,11 @@ test('likes use the JSON response, not Inertia page props', async () => {
   assert.equal(state.count.value, 8)
 })
 
-test('guest and unverified likes navigate to authentication without a JSON request', async () => {
-  for (const [user, url] of [[null, '/login'], [{ id: 1, email_verified_at: null }, '/verify-email']]) {
-    const { state, visits, calls } = likeHarness({ user })
-    await state.toggle()
-    assert.deepEqual(visits, [url])
-    assert.equal(calls.length, 0)
-  }
+test('guest likes navigate to authentication without a JSON request', async () => {
+  const { state, visits, calls } = likeHarness({ user: null })
+  await state.toggle()
+  assert.deepEqual(visits, ['/login'])
+  assert.equal(calls.length, 0)
 })
 
 test('failed likes retain the previous count and release loading state', async () => {

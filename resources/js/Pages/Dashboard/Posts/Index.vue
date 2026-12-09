@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import AdminLayout from '../../../Layouts/AdminLayout.vue'
+import ConfirmModal from '../../../Components/ConfirmModal.vue'
 import { Link, router, Head } from '@inertiajs/vue3'
 
 // ✅ Attach layout
@@ -13,6 +14,7 @@ defineProps({
 
 // ✅ Reactive state
 const busyId = ref(null)
+const pendingDeleteId = ref(null)
 
 // ✅ Toggle publish/unpublish
 const onToggle = (id) => {
@@ -28,12 +30,20 @@ const onToggle = (id) => {
 // ✅ Delete post
 const onDelete = (id) => {
   if (busyId.value) return
-  if (!confirm('Are you sure you want to delete this post?')) return
+  pendingDeleteId.value = id
+}
+
+const confirmDelete = () => {
+  if (!pendingDeleteId.value || busyId.value) return
+  const id = pendingDeleteId.value
   busyId.value = id
   router.delete(`/dashboard/posts/${id}`, {
     preserveScroll: true,
     preserveState: true,
-    onFinish: () => (busyId.value = null),
+    onFinish: () => {
+      busyId.value = null
+      pendingDeleteId.value = null
+    },
   })
 }
 
@@ -61,9 +71,17 @@ function getStatusText(status) {
 <template>
   <div class="py-6">
     <Head title="My Posts" />
+    <ConfirmModal
+      :show="pendingDeleteId !== null"
+      title="Delete Post"
+      message="Are you sure you want to delete this post? This action cannot be undone."
+      :processing="busyId !== null"
+      @confirm="confirmDelete"
+      @cancel="pendingDeleteId = null"
+    />
 
     <!-- Header -->
-    <div class="flex items-center justify-between mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
       <div>
         <h1 class="text-2xl md:text-3xl font-serif font-bold text-ink mb-2">
           My Posts
@@ -140,8 +158,8 @@ function getStatusText(status) {
             >
               <td class="px-3 py-3 sm:px-6 sm:py-4">
                 <div class="flex items-start space-x-3">
-                  <div class="bg-blue-50 rounded-lg p-2 flex-shrink-0">
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div class="bg-zinc-100 rounded-lg p-2 flex-shrink-0">
+                    <svg class="w-5 h-5 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                     </svg>
                   </div>
@@ -163,7 +181,7 @@ function getStatusText(status) {
                   class="inline-flex items-center px-3 py-1 rounded-full text-sm font-sans font-medium capitalize"
                   :class="{
                     'bg-green-100 text-green-800 border border-green-200': p.status === 'published',
-                    'bg-blue-100 text-blue-800 border border-blue-200': p.status === 'scheduled',
+                    'bg-zinc-100 text-black border border-zinc-200': p.status === 'scheduled',
                     'bg-gray-100 text-gray-800 border border-gray-200': p.status === 'draft'
                   }"
                 >
@@ -171,7 +189,7 @@ function getStatusText(status) {
                     class="w-2 h-2 rounded-full mr-2"
                     :class="{
                       'bg-green-500': p.status === 'published',
-                      'bg-blue-500': p.status === 'scheduled',
+                      'bg-zinc-800': p.status === 'scheduled',
                       'bg-gray-500': p.status === 'draft'
                     }"
                   ></span>
@@ -287,16 +305,16 @@ function getStatusText(status) {
 
     <!-- Quick Stats -->
     <div v-if="posts?.data?.length" class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+      <div class="bg-zinc-100 rounded-lg p-4 border border-zinc-200">
         <div class="flex items-center">
-          <div class="bg-blue-100 p-3 rounded-lg mr-4">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="bg-zinc-100 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
             </svg>
           </div>
           <div>
-            <p class="text-sm font-sans text-blue-600 mb-1">Total Posts</p>
-            <p class="text-2xl font-serif font-bold text-blue-900">{{ posts.total }}</p>
+            <p class="text-sm font-sans text-zinc-900 mb-1">Total Posts</p>
+            <p class="text-2xl font-serif font-bold text-black">{{ posts.total }}</p>
           </div>
         </div>
       </div>
@@ -358,7 +376,7 @@ function getStatusText(status) {
 }
 
 .btn-bangla-primary {
-  @apply bg-blue-600 text-white px-4 py-2.5 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 font-sans font-medium;
+  @apply bg-zinc-900 text-white px-4 py-2.5 rounded-lg hover:bg-black focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-all duration-200 font-sans font-medium;
 }
 
 .btn-bangla-secondary {

@@ -52,6 +52,7 @@ class SeoController extends Controller
             'facebook_pixel_id' => ['nullable', 'string', 'max:50', 'regex:/\A[0-9]+\z/'],
             'facebook_app_id' => ['nullable', 'string', 'max:50', 'regex:/\A[0-9]+\z/'],
             'twitter_handle' => 'nullable|string|max:50|regex:/^@?[A-Za-z0-9_]+$/',
+            'canonical_url' => 'nullable|url:http,https|max:500',
         ]);
 
         foreach ($validated as $key => $value) {

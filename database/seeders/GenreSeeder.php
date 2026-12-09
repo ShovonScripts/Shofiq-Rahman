@@ -18,8 +18,8 @@ class GenreSeeder extends Seeder
             ['name' => 'কৌতুক', 'slug' => 'humor'],
             ['name' => 'বিজ্ঞান-কল্পনা', 'slug' => 'science-fiction'],
             ['name' => 'উদ্দীপনা', 'slug' => 'inspirational'],
-            ['name' => 'ফikশন মিক্সড', 'slug' => 'mixed'],
-            ['name' => 'ילדֶℓমGesture গ vij', 'slug' => 'travel'],
+            ['name' => 'মিশ্র কল্পকাহিনি', 'slug' => 'mixed'],
+            ['name' => 'ভ্রমণ', 'slug' => 'travel'],
         ];
 
         foreach ($genres as $genre) {

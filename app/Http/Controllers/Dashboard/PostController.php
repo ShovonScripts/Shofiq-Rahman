@@ -40,9 +40,19 @@ class PostController extends Controller
         }
 
         $posts = Post::where('user_id', $userId)
+            ->with('categories:id,name')
             ->orderByDesc('created_at')
             ->select('id', 'title', 'slug', 'status', 'published_at', 'created_at')
-            ->paginate(10);
+            ->paginate(10)
+            ->through(fn (Post $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'slug' => $p->slug,
+                'status' => $p->status,
+                'published_at' => $p->published_at,
+                'created_at' => $p->created_at,
+                'categories' => $p->categories->pluck('name')->join(', '),
+            ]);
 
         return Inertia::render('Dashboard/Posts/Index', ['posts' => $posts]);
     }

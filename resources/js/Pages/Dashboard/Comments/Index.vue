@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { ref } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
@@ -30,18 +30,30 @@ const getUniqueContentCount = () => {
 
 // ✅ Approve Comment
 function approve(id) {
-  router.patch(`/dashboard/comments/${id}/approve`, {}, { preserveScroll: true })
+  busyId.value = id
+  router.patch(`/dashboard/comments/${id}/approve`, {}, {
+    preserveScroll: true,
+    onFinish: () => { busyId.value = null },
+  })
 }
 
 // ✅ Unapprove Comment
 function unapprove(id) {
-  router.patch(`/dashboard/comments/${id}/unapprove`, {}, { preserveScroll: true })
+  busyId.value = id
+  router.patch(`/dashboard/comments/${id}/unapprove`, {}, {
+    preserveScroll: true,
+    onFinish: () => { busyId.value = null },
+  })
 }
 
 // ✅ Delete Comment
 function destroy(id) {
   if (confirm('Are you sure you want to delete this comment?')) {
-    router.delete(`/dashboard/comments/${id}`, { preserveScroll: true })
+    busyId.value = id
+    router.delete(`/dashboard/comments/${id}`, {
+      preserveScroll: true,
+      onFinish: () => { busyId.value = null },
+    })
   }
 }
 
@@ -72,7 +84,7 @@ function truncateText(text, length = 100) {
         <h1 class="text-2xl font-bold text-gray-900">Comments Management</h1>
         <p class="text-gray-600 mt-1">Manage and moderate user comments</p>
       </div>
-      <div class="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+      <div class="inline-flex items-center px-4 py-2 bg-zinc-100 text-black rounded-full text-sm font-medium">
         Total {{ comments.total }} Comments
       </div>
     </div>
@@ -94,8 +106,8 @@ function truncateText(text, length = 100) {
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
       <div class="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
         <div class="flex items-center">
-          <div class="bg-blue-100 p-3 rounded-lg mr-4">
-            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="bg-zinc-100 p-3 rounded-lg mr-4">
+            <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
           </div>
@@ -303,7 +315,7 @@ function truncateText(text, length = 100) {
           <Link
             v-if="comments.prev_page_url"
             :href="comments.prev_page_url"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
             preserve-scroll
           >
             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -315,7 +327,7 @@ function truncateText(text, length = 100) {
           <Link
             v-if="comments.next_page_url"
             :href="comments.next_page_url"
-            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
             preserve-scroll
           >
             Next

@@ -66,7 +66,7 @@ defineProps({
             <p class="text-sm font-medium text-gray-900 truncate">{{ p.title }}</p>
             <p class="text-xs text-gray-500">/lekha/{{ p.slug }}</p>
           </div>
-          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-blue-600 shrink-0 ml-3">
+          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
             Edit
           </Link>
         </div>
@@ -90,7 +90,7 @@ defineProps({
             <p class="text-sm font-medium text-gray-900 truncate">{{ b.title }}</p>
             <p class="text-xs text-gray-500">/books/{{ b.slug }}</p>
           </div>
-          <Link :href="`/dashboard/books/${b.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-blue-600 shrink-0 ml-3">
+          <Link :href="`/dashboard/books/${b.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
             Edit
           </Link>
         </div>
@@ -114,7 +114,7 @@ defineProps({
             <p class="text-sm font-medium text-gray-900 truncate">{{ p.title }}</p>
             <p class="text-xs text-gray-500">/lekha/{{ p.slug }}</p>
           </div>
-          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-blue-600 shrink-0 ml-3">
+          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
             Edit
           </Link>
         </div>

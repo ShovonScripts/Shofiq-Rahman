@@ -10,7 +10,9 @@ if (! function_exists('storage_url')) {
         }
 
         if (filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
+            $scheme = strtolower((string) parse_url($path, PHP_URL_SCHEME));
+
+            return in_array($scheme, ['http', 'https'], true) ? $path : null;
         }
 
         $path = ltrim($path, '/');

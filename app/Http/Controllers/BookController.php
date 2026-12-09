@@ -108,9 +108,11 @@ class BookController extends Controller
 
             if ($driver === 'sqlite') {
                 return Book::published()
-                    ->whereNotNull('release_date')
-                    ->orWhereNotNull('published_at')
-                    ->get()
+                    ->where(function ($q) {
+                        $q->whereNotNull('release_date')
+                            ->orWhereNotNull('published_at');
+                    })
+                    ->get(['release_date', 'published_at'])
                     ->map(function ($book) {
                         return $book->release_date
                             ? $book->release_date->format('Y')

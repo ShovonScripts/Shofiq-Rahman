@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Book extends Model
 {
+    /** @use HasFactory<\Database\Factories\BookFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -51,7 +52,11 @@ class Book extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** 🔗 Purchase links (no default order here; keep it neutral) */
+    /**
+     * 🔗 Purchase links (no default order here; keep it neutral)
+     *
+     * @return HasMany<BookLink, $this>
+     */
     public function purchaseLinks(): HasMany
     {
         return $this->hasMany(BookLink::class, 'book_id');

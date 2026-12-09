@@ -27,7 +27,7 @@ export default {
   },
 
   data() {
-    return { progress: 0, _onScroll: null, localComments: this.post?.comments || [] }
+    return { progress: 0, _onScroll: null, localComments: this.post?.comments || [], copied: false }
   },
 
   computed: {
@@ -81,6 +81,27 @@ export default {
       this._onScroll = null
     }
   },
+
+  methods: {
+    shareOn(platform) {
+      const url = encodeURIComponent(window.location.href)
+      const title = encodeURIComponent(this.post?.title || '')
+      const target = platform === 'facebook'
+        ? `https://www.facebook.com/sharer/sharer.php?u=${url}`
+        : `https://twitter.com/intent/tweet?url=${url}&text=${title}`
+      window.open(target, '_blank', 'noopener,noreferrer,width=600,height=450')
+    },
+    async copyLink() {
+      try {
+        await navigator.clipboard.writeText(window.location.href)
+        this.copied = true
+        setTimeout(() => { this.copied = false }, 2000)
+      } catch {}
+    },
+    scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+  },
 }
 </script>
 
@@ -104,14 +125,14 @@ export default {
 
     <!-- Reading Progress -->
     <div class="fixed top-0 left-0 w-full z-[60]">
-      <div class="bg-blue-600" :style="{ height: '3px', width: progress + '%', transition: 'width .1s linear' }" />
+      <div class="bg-zinc-900" :style="{ height: '3px', width: progress + '%', transition: 'width .1s linear' }" />
     </div>
 
     <!-- Back Button -->
     <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 pt-8">
       <Link
         href="/blog"
-        class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 mb-4 sm:mb-6 font-sans focus-bangla rounded"
+        class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 mb-4 sm:mb-6 font-sans focus-bangla rounded"
       >
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -124,7 +145,7 @@ export default {
     <div v-if="coverUrl" class="w-full">
       <div class="px-0 sm:px-6 lg:px-8">
         <div class="max-w-4xl mx-auto">
-          <div class="relative aspect-w-16 aspect-h-9 overflow-hidden rounded-none sm:rounded-2xl shadow sm:shadow-md bg-gray-100">
+          <div class="relative aspect-[16/9] overflow-hidden rounded-none sm:rounded-2xl shadow sm:shadow-md bg-gray-100">
             <img
               :src="coverUrl"
               :alt="post.title"
@@ -191,7 +212,7 @@ export default {
               v-for="g in post.genres || []"
               :key="`g-${g.slug}`"
               :href="`/genre/${g.slug}`"
-              class="badge-bangla badge-bangla-primary hover:bg-blue-700 transition-colors focus-bangla"
+              class="badge-bangla badge-bangla-primary hover:bg-black transition-colors focus-bangla"
             >
               {{ g.name }}
             </Link>
@@ -210,14 +231,46 @@ export default {
             v-html="htmlBody"
           ></div>
 
-          <!-- Like Button -->
-          <div class="mt-8 pt-6 border-t border-gray-200">
+          <!-- Like & Share Bar -->
+          <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
             <LikeButton
               :type="'post'"
               :id="post.id"
               :initialCount="post.likes_count || 0"
               :initiallyLiked="post.liked_by_me || false"
             />
+
+            <div class="flex items-center gap-2 font-sans">
+              <span class="text-xs text-muted mr-1">শেয়ার:</span>
+              <button
+                type="button"
+                @click="shareOn('facebook')"
+                class="p-2 bg-stone-100 text-slate-700 rounded-lg hover:bg-zinc-100 hover:text-zinc-900 transition-colors focus-bangla"
+                aria-label="ফেসবুকে শেয়ার করুন"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              </button>
+              <button
+                type="button"
+                @click="shareOn('twitter')"
+                class="p-2 bg-stone-100 text-slate-700 rounded-lg hover:bg-zinc-100 hover:text-zinc-900 transition-colors focus-bangla"
+                aria-label="টুইটার/এক্স-এ শেয়ার করুন"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+              </button>
+              <button
+                type="button"
+                @click="copyLink"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-stone-100 text-slate-700 rounded-lg hover:bg-stone-200 text-xs font-medium transition-colors focus-bangla"
+                aria-label="লিংক কপি করুন"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path v-if="copied" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span>{{ copied ? 'কপি হয়েছে' : 'লিংক কপি' }}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -228,14 +281,14 @@ export default {
           :type="'post'"
           :parentId="post.id"
           :items="localComments"
-          :canPost="!!$page.props.auth?.user?.email_verified_at"
+          :canPost="!!$page.props.auth?.user"
           @deleted="localComments = localComments.filter(c => c.id !== $event)"
         />
       </section>
 
       <!-- CTA Section -->
       <section class="mt-10 sm:mt-12 mb-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 sm:border-blue-200 shadow-sm">
+        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
           <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
             <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">আরও লেখা পড়ুন</h3>
             <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">আরও লেখা এক্সপ্লোর করুন</p>
@@ -248,6 +301,19 @@ export default {
         </div>
       </section>
     </article>
+
+    <!-- Scroll to Top -->
+    <button
+      v-if="progress > 25"
+      type="button"
+      @click="scrollToTop"
+      class="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-white border border-stone-200 shadow-md text-slate-700 hover:text-zinc-900 hover:border-zinc-400 transition-all focus-bangla"
+      aria-label="উপরে যান"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+      </svg>
+    </button>
   </div>
 </template>
 

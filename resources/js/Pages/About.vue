@@ -42,7 +42,7 @@ const formatBnDate = (val) => {
           loading="lazy"
           decoding="async"
         />
-        <div v-else class="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600" />
+        <div v-else class="absolute inset-0 bg-gradient-to-r from-zinc-1000 to-purple-600" />
       </div>
 
       <!-- Avatar directly under the cover -->
@@ -78,7 +78,7 @@ const formatBnDate = (val) => {
           <div class="mt-3 flex flex-wrap justify-center gap-2">
             <span
               v-if="profile.pen_name"
-              class="inline-flex items-center bg-blue-50 text-blue-800 px-3 py-1.5 rounded-full text-sm font-sans"
+              class="inline-flex items-center bg-zinc-100 text-black px-3 py-1.5 rounded-full text-sm font-sans"
             >
               <svg class="w-4 h-4 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -88,10 +88,10 @@ const formatBnDate = (val) => {
             </span>
 
             <span
-              v-if="profile.birthdate || profile.birthday || profile.dob"
+              v-if="profile.date_of_birth || profile.birthdate || profile.birthday || profile.dob"
               class="inline-flex items-center bg-gray-100 text-gray-800 px-3 py-1.5 rounded-full text-sm font-sans"
             >
-              {{ formatBnDate(profile.birthdate || profile.birthday || profile.dob) }}
+              {{ formatBnDate(profile.date_of_birth || profile.birthdate || profile.birthday || profile.dob) }}
             </span>
 
             <span
@@ -167,7 +167,7 @@ const formatBnDate = (val) => {
 
             <ol class="relative border-s border-gray-200 ps-6 md:ps-8">
               <li v-for="e in profile.events" :key="e.id" class="mb-8 ms-6">
-                <span class="absolute -start-3 grid h-6 w-6 place-items-center rounded-full bg-blue-600 ring-4 ring-white">
+                <span class="absolute -start-3 grid h-6 w-6 place-items-center rounded-full bg-zinc-900 ring-4 ring-white">
                   <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                   </svg>
@@ -211,7 +211,7 @@ const formatBnDate = (val) => {
 
       <!-- CTA -->
       <section v-if="profile" class="mt-10 sm:mt-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 shadow-sm">
+        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-zinc-200 shadow-sm">
           <div class="px-3 sm:px-8 py-6 sm:py-8 text-center">
             <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">লেখকের সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
             <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">বই এবং লেখা পড়ুন</p>

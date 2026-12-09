@@ -12,20 +12,20 @@ export default {
 
 <template>
   <article
-    class="group flex flex-col overflow-hidden rounded-md border border-gray-100 shadow-sm bg-white"
+    class="group flex flex-col overflow-hidden rounded-xl border border-stone-200/80 shadow-card hover:shadow-md hover:border-stone-300 transition-all duration-200 bg-white"
   >
-    <div class="aspect-w-16 aspect-h-9 overflow-hidden">
+    <div class="aspect-[16/10] overflow-hidden bg-stone-100">
       <img
         v-if="post.cover_url"
         :src="post.cover_url"
         :alt="post.title"
-        class="w-full h-full object-cover group-hover:scale-105 transition-smooth"
+        class="w-full h-full object-cover group-hover:scale-[1.03] transition-smooth"
         loading="lazy"
         decoding="async"
       />
       <div
         v-else
-        class="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center"
+        class="w-full h-full bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center"
       >
         <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -34,7 +34,7 @@ export default {
     </div>
 
     <div class="p-3 sm:p-5 flex flex-col flex-1">
-      <h3 class="heading-bangla text-base sm:text-lg mb-1.5 line-clamp-2 group-hover:text-blue-600 transition-colors">
+      <h3 class="heading-bangla text-base sm:text-lg mb-1.5 line-clamp-2 group-hover:text-zinc-900 transition-colors">
         <Link :href="`/lekha/${post.slug}`" class="hover:no-underline focus-bangla rounded">
           {{ post.title }}
         </Link>
@@ -53,7 +53,7 @@ export default {
 
       <Link
         :href="`/lekha/${post.slug}`"
-        class="inline-flex items-center mt-3 text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
+        class="inline-flex items-center mt-3 text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
       >
         পড়ুন
         <svg class="w-4 h-4 ml-1 transform group-hover/readmore:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

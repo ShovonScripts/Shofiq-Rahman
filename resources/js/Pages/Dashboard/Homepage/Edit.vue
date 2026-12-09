@@ -103,7 +103,7 @@ const removeAuthorPhoto = () => {
             <h2 class="text-lg font-semibold text-gray-900">Hero Banners</h2>
             <p class="text-gray-600 mt-1">Manage your homepage banner carousel (Max 5)</p>
           </div>
-          <div class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
+          <div class="bg-zinc-100 text-zinc-900 px-3 py-1 rounded-full text-sm font-medium">
             {{ banners?.length || 0 }}/5 Banners
           </div>
         </div>
@@ -113,7 +113,7 @@ const removeAuthorPhoto = () => {
           <div class="md:col-span-3">
             <label class="block text-sm font-medium text-gray-700 mb-2">Title</label>
             <input 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
               v-model="bannerForm.title"
               placeholder="Banner title"
             >
@@ -122,7 +122,7 @@ const removeAuthorPhoto = () => {
           <div class="md:col-span-4">
             <label class="block text-sm font-medium text-gray-700 mb-2">Link (Optional)</label>
             <input 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
               v-model="bannerForm.link" 
               placeholder="/article/slug or https://..."
             >
@@ -132,7 +132,7 @@ const removeAuthorPhoto = () => {
             <label class="block text-sm font-medium text-gray-700 mb-2">Image (16:9 ratio)</label>
             <input 
               type="file" 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100 transition-colors duration-200"
               @change="e=>bannerForm.image=e.target.files?.[0] ?? null"
               accept="image/*"
             >
@@ -140,7 +140,7 @@ const removeAuthorPhoto = () => {
           </div>
           <div class="md:col-span-2 flex items-end">
             <button 
-              class="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="w-full inline-flex items-center justify-center px-4 py-2 bg-zinc-900 text-white font-medium rounded-lg hover:bg-black focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="bannerForm.processing"
             >
               <svg v-if="bannerForm.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
@@ -181,14 +181,14 @@ const removeAuthorPhoto = () => {
                   </td>
                   <td class="px-6 py-4">
                     <input 
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                       :value="b.title" 
                       @change="e=>updateBanner(b.id,{title:e.target.value})"
                     >
                   </td>
                   <td class="px-6 py-4">
                     <input 
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                       :value="b.link" 
                       @change="e=>updateBanner(b.id,{link:e.target.value})"
                     >
@@ -201,7 +201,7 @@ const removeAuthorPhoto = () => {
                         :checked="b.is_active" 
                         @change="e=>toggleBanner(b.id, e.target.checked)"
                       >
-                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-zinc-900"></div>
                       <span class="ml-3 text-sm text-gray-600">
                         {{ b.is_active ? 'Active' : 'Inactive' }}
                       </span>
@@ -210,20 +210,24 @@ const removeAuthorPhoto = () => {
                   <td class="px-6 py-4">
                     <div class="flex space-x-1">
                       <button 
-                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        type="button"
+                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
                         @click="move(i,'up')"
                         :disabled="i === 0"
                         title="Move up"
+                        aria-label="Move banner up"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
                         </svg>
                       </button>
                       <button 
-                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        type="button"
+                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
                         @click="move(i,'down')"
                         :disabled="i === banners.length - 1"
                         title="Move down"
+                        aria-label="Move banner down"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -258,13 +262,13 @@ const removeAuthorPhoto = () => {
         </div>
 
         <!-- ✅ Help Text -->
-        <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+        <div class="mt-4 p-4 bg-zinc-100 border border-zinc-200 rounded-lg">
           <div class="flex">
-            <svg class="w-5 h-5 text-blue-600 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="w-5 h-5 text-zinc-900 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
             </svg>
             <div>
-              <p class="text-sm text-blue-800">
+              <p class="text-sm text-black">
                 All images are stored in local storage (public disk). Maintaining 16:9 ratio will make the carousel look good. Maximum 5 banners can be added.
               </p>
             </div>
@@ -284,7 +288,7 @@ const removeAuthorPhoto = () => {
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
               <input 
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
                 v-model="authorForm.name"
                 placeholder="Author's full name"
               >
@@ -296,7 +300,7 @@ const removeAuthorPhoto = () => {
               <label class="block text-sm font-medium text-gray-700 mb-2">Profile Photo</label>
               <input 
                 type="file" 
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition-colors duration-200"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100 transition-colors duration-200"
                 @change="e=>authorForm.photo=e.target.files?.[0] ?? null"
                 accept="image/*"
               >
@@ -325,7 +329,7 @@ const removeAuthorPhoto = () => {
             <label class="block text-sm font-medium text-gray-700 mb-2">Bio (Markdown Supported)</label>
             <textarea 
               rows="6" 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
               v-model="authorForm.bio" 
               placeholder="Write about the author..."
             ></textarea>
@@ -338,7 +342,7 @@ const removeAuthorPhoto = () => {
           <!-- ✅ Submit Button -->
           <div class="flex justify-end pt-6 border-t border-gray-200">
             <button 
-              class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="inline-flex items-center px-6 py-3 bg-zinc-900 text-white font-medium rounded-lg hover:bg-black focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               :disabled="authorForm.processing"
             >
               <svg v-if="authorForm.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">

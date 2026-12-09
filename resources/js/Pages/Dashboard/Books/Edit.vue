@@ -221,7 +221,7 @@ const submit = () => {
               </div>
               <div class="md:col-span-2 flex items-center gap-4">
                 <label class="flex items-center">
-                  <input type="checkbox" v-model="link.is_primary" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 focus:ring-2" />
+                  <input type="checkbox" v-model="link.is_primary" class="w-4 h-4 text-zinc-900 rounded focus:ring-zinc-900 focus:ring-2" />
                   <span class="ml-2 text-sm text-gray-700">Primary</span>
                 </label>
                 <button type="button" @click="removeLink(index)" class="btn-bangla btn-bangla-ghost text-sm text-red-600 flex items-center gap-1">

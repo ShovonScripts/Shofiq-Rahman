@@ -1,4 +1,4 @@
-// resources/views/emails/contact/received.blade.php
+{{-- resources/views/emails/contact/received.blade.php --}}
 <p>New contact message:</p>
 <ul>
   <li><strong>Name:</strong> {{ $msg->name }}</li>

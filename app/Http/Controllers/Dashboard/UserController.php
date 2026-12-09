@@ -43,7 +43,7 @@ class UserController extends Controller
             'role' => ['required', 'in:admin,author,reader'],
         ]);
 
-        $user = new User();
+        $user = new User;
         $user->name = $data['name'];
         $user->email = $data['email'];
         $user->password = Hash::make($data['password']);

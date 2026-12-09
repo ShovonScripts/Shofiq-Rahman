@@ -42,8 +42,8 @@ const submit = () => {
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
     <div class="card-bangla">
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
+          <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
         <div>
           <p class="text-sm text-muted">Total Achievements</p>
@@ -99,12 +99,12 @@ const submit = () => {
           <tr v-for="a in props.achievements" :key="a.id" class="hover:bg-gray-50 transition-colors duration-150">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
+                  <svg class="w-4 h-4 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 </div>
                 <div>
                   <span class="text-gray-900 font-semibold block">{{ a.title }}</span>
-                  <p v-if="a.description" class="text-sm text-muted mt-1">{{ a.description.substring(0, 100) }}{{ a.description.length > 100 ? '...' : '' }}</p>
+                  <p v-if="a.description_md || a.description" class="text-sm text-muted mt-1">{{ (a.description_md || a.description).substring(0, 100) }}{{ (a.description_md || a.description).length > 100 ? '...' : '' }}</p>
                 </div>
               </div>
             </td>

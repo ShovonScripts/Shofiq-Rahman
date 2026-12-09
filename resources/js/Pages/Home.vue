@@ -133,8 +133,9 @@ export default {
               'opacity-0 z-0': currentSlide !== index
             }"
           >
-            <a
-              :href="banner.link || '#'"
+            <component
+              :is="banner.link ? 'a' : 'div'"
+              :href="banner.link || undefined"
               class="block w-full h-full"
               @mouseenter="stopAutoPlay"
               @mouseleave="startAutoPlay"
@@ -155,7 +156,7 @@ export default {
                   {{ banner.title }}
                 </h2>
               </div>
-            </a>
+            </component>
           </div>
         </div>
 
@@ -189,18 +190,23 @@ export default {
         <!-- Dots -->
         <div
           v-if="banners.length > 1"
-          class="absolute bottom-3 left-1/2 -translate-x-1/2 flex space-x-2"
+          class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1"
         >
           <button
             v-for="(banner, index) in banners"
             :key="banner.id"
+            type="button"
             @click="goToSlide(index)"
             @mouseenter="stopAutoPlay"
             @mouseleave="startAutoPlay"
-            class="w-2.5 h-2.5 rounded-full transition-all focus-bangla"
-            :class="currentSlide === index ? 'bg-white' : 'bg-white/50 hover:bg-white/70'"
-            :aria-label="`Go to slide ${index + 1}`"
-          />
+            class="w-8 h-8 flex items-center justify-center rounded-full transition-all focus-bangla"
+            :aria-label="`স্লাইড ${index + 1}-এ যান`"
+          >
+            <span
+              class="w-2.5 h-2.5 rounded-full transition-all"
+              :class="currentSlide === index ? 'bg-white scale-110' : 'bg-white/50 hover:bg-white/75'"
+            />
+          </button>
         </div>
       </div>
     </section>
@@ -210,7 +216,7 @@ export default {
          ========================= -->
     <section
       v-if="tickerItems.length > 0"
-      class="bg-gradient-to-r from-blue-600 to-purple-700 text-white"
+      class="bg-gradient-to-r from-zinc-900 to-black text-white"
       @mouseenter="stopTicker"
       @mouseleave="startTicker"
     >
@@ -277,7 +283,7 @@ export default {
         <h2 class="heading-bangla text-xl sm:text-2xl">সর্বশেষ রচনা</h2>
         <Link
           href="/blog"
-          class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 group font-sans focus-bangla rounded px-3 sm:px-0"
+          class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded px-3 sm:px-0"
         >
           সব রচনা দেখুন
           <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -305,7 +311,7 @@ export default {
           <h2 class="heading-bangla text-xl sm:text-2xl">প্রকাশিত বইসমূহ</h2>
           <Link
             href="/books"
-            class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 group font-sans focus-bangla rounded"
+            class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded"
           >
             সব বই দেখুন
             <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -346,11 +352,11 @@ export default {
               >
               <div
                 v-else
-                class="w-full aspect-square bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center"
+                class="w-full aspect-square bg-gradient-to-br from-zinc-100 to-purple-50 flex items-center justify-center"
               >
                 <div class="text-center p-6">
                   <div
-                    class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
+                    class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-zinc-1000 to-purple-600 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
                   >
                     {{ authorDetails.name.charAt(0) }}
                   </div>
@@ -384,7 +390,7 @@ export default {
 
     <!-- CTA -->
     <section class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 sm:border-blue-200 shadow-sm">
+      <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
         <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
           <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">আরও সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
           <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">বই, ব্লগ এবং লেখা পড়ুন</p>

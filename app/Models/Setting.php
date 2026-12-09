@@ -15,11 +15,15 @@ class Setting extends Model
      */
     public static function get(string $key, $default = null)
     {
-        return Cache::rememberForever("settings.{$key}", function () use ($key, $default) {
+        $sentinel = '__SETTING_MISSING__';
+
+        $value = Cache::rememberForever("settings.{$key}", function () use ($key, $sentinel) {
             $row = static::query()->where('key', $key)->first();
 
-            return $row->value ?? $default;
+            return $row ? $row->value : $sentinel;
         });
+
+        return $value === $sentinel ? $default : ($value ?? $default);
     }
 
     /**
@@ -74,6 +78,7 @@ class Setting extends Model
     {
         if ($key) {
             Cache::forget("settings.{$key}");
+            Cache::forget('settings.all');
         } else {
             Cache::forget('settings.all');
             $keys = static::query()->pluck('key');

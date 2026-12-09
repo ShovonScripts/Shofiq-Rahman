@@ -57,8 +57,8 @@ function getStatusText(status) {
 // ✅ Get status color
 function getStatusColor(status) {
   const statusMap = {
-    'new': { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-200', dot: 'bg-blue-500' },
-    'unread': { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-200', dot: 'bg-blue-500' },
+    'new': { bg: 'bg-zinc-100', text: 'text-black', border: 'border-zinc-200', dot: 'bg-zinc-800' },
+    'unread': { bg: 'bg-zinc-100', text: 'text-black', border: 'border-zinc-200', dot: 'bg-zinc-800' },
     'read': { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-200', dot: 'bg-green-500' },
     'replied': { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-200', dot: 'bg-purple-500' },
     'archived': { bg: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-200', dot: 'bg-gray-500' }
@@ -166,15 +166,15 @@ function formatReplyDate(date) {
           <!-- Sender Information -->
           <div class="bg-gray-50 rounded-lg p-4 mb-6">
             <div class="flex items-start space-x-3">
-              <div class="bg-blue-100 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="bg-zinc-100 rounded-full w-12 h-12 flex items-center justify-center flex-shrink-0">
+                <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
               </div>
               <div class="min-w-0 flex-1">
                 <h3 class="font-semibold text-gray-900 text-lg">{{ message.name }}</h3>
                 <p class="text-gray-600">{{ message.email }}</p>
-                <p v-if="message.phone" class="text-blue-600 mt-1 flex items-center">
+                <p v-if="message.phone" class="text-zinc-900 mt-1 flex items-center">
                   <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
                   </svg>
@@ -234,7 +234,7 @@ function formatReplyDate(date) {
               <input
                 id="reply_subject"
                 type="text"
-                class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 bg-white"
+                class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 text-gray-900 bg-white"
                 v-model="form.reply_subject"
                 placeholder="Enter reply subject"
                 required
@@ -254,7 +254,7 @@ function formatReplyDate(date) {
               <textarea
                 id="reply_body"
                 rows="10"
-                class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-900 bg-white resize-none"
+                class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 text-gray-900 bg-white resize-none"
                 v-model="form.reply_body"
                 placeholder="Type your reply message here..."
                 required
@@ -270,7 +270,7 @@ function formatReplyDate(date) {
             <div class="flex flex-col sm:flex-row gap-3 pt-4">
               <button 
                 type="submit"
-                class="bg-blue-600 text-white px-4 py-2.5 rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 flex-1"
+                class="bg-zinc-900 text-white px-4 py-2.5 rounded-lg hover:bg-black focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-all duration-200 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 flex-1"
                 :disabled="form.processing"
               >
                 <svg v-if="form.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -305,7 +305,7 @@ function formatReplyDate(date) {
                 {{ formatReplyDate(message.replied_at) }}
               </span>
             </div>
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="bg-zinc-100 border border-zinc-200 rounded-lg p-4">
               <div class="mb-3">
                 <strong class="text-gray-900">Subject:</strong>
                 <span class="text-gray-700 ml-2">{{ message.reply_subject }}</span>

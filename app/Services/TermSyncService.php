@@ -22,7 +22,7 @@ class TermSyncService
             }
             $category = Category::firstOrCreate(
                 ['name' => $name],
-                ['slug' => (new SlugService())->generateUniqueSlug(new Category(), $name)]
+                ['slug' => (new SlugService)->generateUniqueSlug(new Category, $name)]
             );
             $ids[] = $category->id;
         }
@@ -44,7 +44,7 @@ class TermSyncService
             }
             $genre = Genre::firstOrCreate(
                 ['name' => $name],
-                ['slug' => (new SlugService())->generateUniqueSlug(new Genre(), $name)]
+                ['slug' => (new SlugService)->generateUniqueSlug(new Genre, $name)]
             );
             $ids[] = $genre->id;
         }

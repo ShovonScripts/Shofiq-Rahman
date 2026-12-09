@@ -14,12 +14,13 @@ class DatabaseSeeder extends Seeder
         // Create default user if none exists
         $user = User::first();
         if (! $user) {
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => 'Demo User',
                 'email' => 'demo@writer.bd',
                 'password' => bcrypt('demo123'),
                 'role' => 'reader',
                 'is_active' => true,
+                'email_verified_at' => now(),
             ]);
         }
 

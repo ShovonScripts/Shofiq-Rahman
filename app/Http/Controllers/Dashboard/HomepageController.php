@@ -77,32 +77,43 @@ class HomepageController extends Controller
      */
     public function updateBanner(Request $request, HomeBanner $banner)
     {
-        $request->merge([
-            'title' => trim((string) $request->input('title')),
-            'link' => trim((string) $request->input('link')),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $merge = [];
+        if ($request->has('title')) {
+            $merge['title'] = trim((string) $request->input('title'));
+        }
+        if ($request->has('link')) {
+            $merge['link'] = trim((string) $request->input('link'));
+        }
+        if ($request->has('is_active')) {
+            $merge['is_active'] = $request->boolean('is_active');
+        }
+        if ($merge !== []) {
+            $request->merge($merge);
+        }
 
         $data = $request->validate([
-            'title' => ['nullable', 'string', 'max:160'],
-            'link' => ['nullable', 'url', 'max:255'],
+            'title' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'link' => ['sometimes', 'nullable', 'url', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:3072'],
         ]);
 
-        // Handle new image
+        $oldImage = $banner->image;
+        $newImage = null;
+
+        // Handle new image before deleting the old one
         if ($request->hasFile('image')) {
-            // Delete old image
-            if ($banner->image && Storage::disk('public')->exists($banner->image)) {
-                Storage::disk('public')->delete($banner->image);
-            }
-            $data['image'] = $request->file('image')->store('home/banners', 'public');
+            $newImage = $request->file('image')->store('home/banners', 'public');
+            $data['image'] = $newImage;
         } else {
-            // Remove image key if not updating image
             unset($data['image']);
         }
 
         $banner->update($data);
+
+        if ($newImage && $oldImage && Storage::disk('public')->exists($oldImage)) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         Cache::forget(CacheKeys::homeBanners());
 

@@ -20,13 +20,13 @@
 
     @foreach ($items as $item)
       <item>
-        <title><![CDATA[{{ $item->title }}]]></title>
+        <title><![CDATA[{!! str_replace(']]>', ']]]]><![CDATA[>', (string) $item->title) !!}]]></title>
         <link>{{ rtrim($siteUrl, '/') }}/lekha/{{ $item->slug }}</link>
         <guid isPermaLink="true">{{ rtrim($siteUrl, '/') }}/lekha/{{ $item->slug }}</guid>
         <pubDate>{{ optional($item->published_at)->toRfc2822String() }}</pubDate>
 
         {{-- Use CDATA to avoid escaping issues; leave excerpt as plain text/HTML-lite --}}
-        <description><![CDATA[{!! $item->excerpt !!}]]></description>
+        <description><![CDATA[{!! str_replace(']]>', ']]]]><![CDATA[>', (string) $item->excerpt) !!}]]></description>
       </item>
     @endforeach
   </channel>

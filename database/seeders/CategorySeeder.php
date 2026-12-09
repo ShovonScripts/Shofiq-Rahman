@@ -17,9 +17,9 @@ class CategorySeeder extends Seeder
             ['name' => 'রচনা', 'slug' => 'essay'],
             ['name' => 'জীবনী', 'slug' => 'biography'],
             ['name' => 'বিশ্বকাথা', 'slug' => 'fantasy'],
-            ['name' => 'সামাজিক উপদ্ব)', 'slug' => 'social-issue'],
+            ['name' => 'সামাজিক উপন্যাস', 'slug' => 'social-issue'],
             ['name' => 'মুক্তিযুদ্ধ', 'slug' => 'liberation-war'],
-            ['name' => 'বই সমীลักษণ', 'slug' => 'book-review'],
+            ['name' => 'বই সমালোচনা', 'slug' => 'book-review'],
         ];
 
         foreach ($categories as $category) {

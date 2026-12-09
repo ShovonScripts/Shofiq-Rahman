@@ -50,11 +50,14 @@ class CachePublicResponses
 
         if ($request->header('X-Inertia')) {
             $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate');
+            $response->headers->set('Vary', 'X-Inertia');
 
             return $response;
         }
 
-        $response->headers->set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        // HTML pages embed CSRF tokens and session state, so never mark them public for shared caches.
+        $response->headers->set('Cache-Control', 'private, no-cache, must-revalidate');
+        $response->headers->set('Vary', 'X-Inertia');
 
         return $response;
     }
@@ -72,6 +75,14 @@ class CachePublicResponses
         $path = trim($request->path(), '/');
 
         foreach ($this->publicPaths as $publicPath) {
+            if ($publicPath === '/') {
+                if ($path === '') {
+                    return true;
+                }
+
+                continue;
+            }
+
             if ($path === $publicPath || str_starts_with($path, $publicPath.'/')) {
                 return true;
             }

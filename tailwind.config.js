@@ -1,7 +1,7 @@
 // tailwind.config.js
 import defaultTheme from 'tailwindcss/defaultTheme'
 import forms from '@tailwindcss/forms'
-// import typography from '@tailwindcss/typography' // ← enable if installed
+import typography from '@tailwindcss/typography'
 // import aspectRatio from '@tailwindcss/aspect-ratio' // ← optional
 // import lineClamp from '@tailwindcss/line-clamp' // ← optional
 
@@ -47,19 +47,19 @@ export default {
       // Token-driven palette (reads from your app.css variables)
       colors: {
         primary: {
-          50:  '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+          50:  '#f4f4f5',
+          100: '#e4e4e7',
+          500: '#52525b',
+          600: '#18181b',
+          700: '#09090b',
         },
         ink: 'var(--ink)',
         muted: 'var(--muted)',
         bg: 'var(--bg)',
         brand: {
-          DEFAULT: 'var(--brand, #2563eb)',
-          600: 'var(--brand-600, #2563eb)',
-          700: 'var(--brand-700, #1d4ed8)',
+          DEFAULT: 'var(--brand, #111827)',
+          600: 'var(--brand-600, #111827)',
+          700: 'var(--brand-700, #030712)',
         },
         surface: {
           DEFAULT: 'var(--card, #ffffff)',
@@ -124,8 +124,6 @@ export default {
 
   plugins: [
     forms,
-    // typography,    // ← enable if installed
-    // aspectRatio,   // ← optional
-    // lineClamp,     // ← optional
+    typography,
   ],
 }

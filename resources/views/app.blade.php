@@ -7,8 +7,11 @@
   {{-- CSRF for forms/AJAX --}}
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  {{-- Preconnect to self for faster asset loading --}}
+  {{-- Preconnect to self and Google Fonts for faster asset & typography loading --}}
   <link rel="preconnect" href="{{ url('/') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 
   {{-- Basic SEO defaults (can be overridden by @inertiaHead from pages) --}}
   @php

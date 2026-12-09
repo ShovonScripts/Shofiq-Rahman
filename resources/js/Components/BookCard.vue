@@ -12,13 +12,13 @@ export default {
 
 <template>
   <article class="group">
-    <div class="h-full flex flex-col overflow-hidden rounded-md bg-white border border-gray-100 shadow-sm">
-      <div class="book-cover-container overflow-hidden">
+    <div class="h-full flex flex-col overflow-hidden rounded-xl bg-white border border-stone-200/80 shadow-card hover:shadow-md hover:border-stone-300 transition-all duration-200">
+      <div class="book-cover-container relative aspect-[3/4] overflow-hidden bg-stone-100">
         <img
           v-if="book.cover_url"
           :src="book.cover_url"
           :alt="book.title"
-          class="w-full h-full object-cover group-hover:scale-105 transition-smooth"
+          class="w-full h-full object-cover group-hover:scale-[1.03] transition-smooth"
           loading="lazy"
           decoding="async"
         />
@@ -41,7 +41,7 @@ export default {
       </div>
 
       <div class="p-3 sm:p-4 flex-1">
-        <h3 class="heading-bangla text-sm sm:text-base mb-1 line-clamp-2 group-hover:text-blue-600 transition-colors">
+        <h3 class="heading-bangla text-sm sm:text-base mb-1 line-clamp-2 group-hover:text-zinc-900 transition-colors">
           <Link :href="`/books/${book.slug}`" class="hover:no-underline focus-bangla rounded">
             {{ book.title }}
           </Link>
@@ -59,7 +59,7 @@ export default {
             <span
               v-for="genre in book.genres.slice(0, 2)"
               :key="genre.id"
-              class="inline-block bg-blue-100 text-blue-800 text-[11px] sm:text-xs px-2 py-0.5 rounded font-sans"
+              class="inline-block bg-zinc-100 text-black text-[11px] sm:text-xs px-2 py-0.5 rounded font-sans"
             >
               {{ genre.name }}
             </span>
@@ -72,14 +72,14 @@ export default {
           </div>
 
           <div v-if="book.price" class="flex items-center justify-between">
-            <span class="text-green-600 font-bold text-sm font-sans">
+            <span class="text-green-700 font-bold text-sm font-sans">
               ৳{{ book.price }}
             </span>
-            <span v-if="book.is_available" class="text-green-500 text-[11px] sm:text-xs font-sans">
-              Available
+            <span v-if="book.is_available" class="text-green-700 text-[11px] sm:text-xs font-medium font-sans">
+              উপলব্ধ
             </span>
-            <span v-else class="text-red-500 text-[11px] sm:text-xs font-sans">
-              Out of Stock
+            <span v-else class="text-red-600 text-[11px] sm:text-xs font-medium font-sans">
+              স্টক শেষ
             </span>
           </div>
 
@@ -109,16 +109,19 @@ export default {
         <div class="mt-3 flex gap-2">
           <Link
             :href="`/books/${book.slug}`"
-            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-[12px] sm:text-xs py-2 px-3 rounded text-center transition-colors duration-200 font-sans"
+            class="flex-1 bg-zinc-900 hover:bg-black text-white text-[12px] sm:text-xs py-2 px-3 rounded text-center transition-colors duration-200 font-sans"
           >
             বিস্তারিত
           </Link>
-          <button
+          <a
             v-if="book.preview_url"
-            class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-[12px] sm:text-xs py-2 px-3 rounded transition-colors duration-200 font-sans"
+            :href="book.preview_url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-[12px] sm:text-xs py-2 px-3 rounded transition-colors duration-200 font-sans inline-flex items-center"
           >
-            Preview
-          </button>
+            প্রিভিউ
+          </a>
         </div>
       </div>
     </div>
