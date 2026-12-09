@@ -31,10 +31,9 @@ const formatBnDate = (val) => {
       <meta name="description" :content="`লেখকের জীবনী, অর্জন এবং সাহিত্যকর্ম সম্পর্কে জানুন`" />
     </Head>
 
-    <!-- ===== Cover (fixed 16:9), avatar UNDER it (no overlap) ===== -->
-    <section v-if="profile" class="w-full bg-white">
-      <!-- 16:9 cover -->
-      <div class="relative aspect-[16/9] max-h-[360px] bg-stone-200 overflow-hidden">
+    <!-- ===== Cover & Avatar ===== -->
+    <section v-if="profile" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-4">
+      <div class="relative w-full h-48 sm:h-64 md:h-80 rounded-2xl bg-stone-200 overflow-hidden shadow-sm border border-stone-200/80">
         <img
           v-if="profile.cover_url"
           :src="profile.cover_url"
@@ -46,23 +45,21 @@ const formatBnDate = (val) => {
         <div v-else class="absolute inset-0 bg-gradient-to-r from-zinc-900 to-neutral-800" />
       </div>
 
-      <!-- Avatar directly under the cover -->
-      <div class="w-full py-4 sm:py-6">
-        <div class="mx-auto grid place-items-center">
-          <img
-            v-if="profile.avatar_url"
-            :src="profile.avatar_url"
-            alt="লেখকের ছবি"
-            class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full object-cover ring-4 ring-white shadow-xl"
-            loading="lazy"
-            decoding="async"
-          />
-          <div
-            v-else
-            class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full grid place-items-center bg-gradient-to-r from-amber-400 to-orange-500 ring-4 ring-white shadow-xl"
-          >
-            <span class="text-white font-bold text-xl sm:text-2xl">কা</span>
-          </div>
+      <!-- Overlapping Avatar -->
+      <div class="-mt-12 sm:-mt-16 relative z-10 flex justify-center">
+        <img
+          v-if="profile.avatar_url"
+          :src="profile.avatar_url"
+          alt="লেখকের ছবি"
+          class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full object-cover ring-4 ring-[#f8f5ee] bg-white shadow-lg"
+          loading="lazy"
+          decoding="async"
+        />
+        <div
+          v-else
+          class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full grid place-items-center bg-zinc-900 ring-4 ring-[#f8f5ee] shadow-lg"
+        >
+          <span class="text-white font-bold text-xl sm:text-2xl">{{ profile.name?.charAt(0) || 'ল' }}</span>
         </div>
       </div>
     </section>
