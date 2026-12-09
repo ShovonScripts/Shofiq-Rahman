@@ -1,68 +1,137 @@
 # Shofiq Rahman — Publishing CMS
 
-Laravel/Inertia/Vue publishing site. See [deployment and verification](docs/deployment.md) for test commands, the book-link upgrade migration, email verification, and scheduled publishing.
+A full-stack Bengali literary & publishing platform built with **Laravel 12**, **Inertia.js 2**, **Vue 3**, and **Tailwind CSS**, featuring a monochrome white-and-black editorial design with an archival paper-texture public reading experience and a role-based admin/author dashboard.
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+---
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Features
 
-## About Laravel
+### Public Reading & Discovery
+- **Editorial Home**: Configurable banner carousel, featured author card, latest essays/articles, and latest books.
+- **Blog & Articles (`/blog`, `/lekha/{slug}`)**: Markdown-rendered posts sanitized with DOMPurify, reading progress bar, reading-time estimate, category & genre filtering, full-text search (`/search`), social share + copy-link bar, likes, and threaded comments.
+- **Books Catalog (`/books`, `/books/{slug}`)**: Filterable by keyword, language, year, category, and genre; tracked external purchase links (`/go/book-link/{link}` with click analytics); likes & comments.
+- **Author About Page (`/about`)**: Author biography, birthdate, social links, achievements, and timeline of life events.
+- **Contact & Feeds**: Rate-limited contact form (`/contact`) with queued admin notifications and auto-replies, plus RSS (`/feed`), XML Sitemap (`/sitemap.xml`), and `robots.txt`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Admin & Author Dashboard (`/dashboard`)
+- **Role-Based Access**:
+  - **Authors & Admins**: Manage Posts (draft, published, scheduled), Books & Purchase Links, Categories, Genres, Comment Moderation, About Profile / Achievements / Events, Settings, and SEO Manager & Content Analyzer.
+  - **Admins Only**: Manage Users (roles, active status, password resets), Homepage Banners & Author Card, and Contact Messages Inbox & Email Replies.
+- **Media & Uploads**: Managed via `public` disk (`storage/app/public`) with automatic preview and old-file cleanup.
+- **UX Polish**: Toast notifications wired to Inertia flash state, accessible confirmation modals (`ConfirmModal.vue`), and a clean workspace isolated from the public paper texture.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- **Backend**: PHP 8.2+, Laravel 12, Inertia Laravel 2, Laravel Sanctum 4, Tightenco Ziggy 2
+- **Frontend**: Vue 3, Inertia Vue 3, Tailwind CSS 3 (`@tailwindcss/forms`, `@tailwindcss/typography`), Vite 7, `markdown-it`, `dompurify`, `axios`
+- **Quality & Testing**: PHPUnit 11, Larastan / PHPStan (Level 4), Laravel Pint, Node built-in test runner (`node --test`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Local Setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Quick Setup
+```bash
+composer setup
+```
 
-## Laravel Sponsors
+### Manual Setup
+1. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Update `.env` with your database and mail credentials (default local mailer is `log`).
+3. **Run migrations, seeders & storage link**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+4. **Build assets & start development servers**
+   ```bash
+   npm run build
+   composer dev
+   ```
+   `composer dev` runs the Laravel server, queue listener, Pail logs, and Vite dev server concurrently.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Default Seeded Accounts
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+After running `php artisan db:seed` (`AdminUserSeeder` / `DemoDataSeeder`):
 
-## Contributing
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `password123` |
+| **Author** | `author@writer.bd` | `author123` |
+| **Reader** | `reader@writer.bd` | `reader123` |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+> Change or remove seeded accounts before deploying to production.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Scheduled Publishing & Queues
 
-## Security Vulnerabilities
+- **Scheduled Posts**: `routes/console.php` schedules `posts:publish-scheduled` every minute. Run `php artisan schedule:work` locally or configure a cron job in production (`* * * * * php /path/to/artisan schedule:run >> /dev/null 2>&1`).
+- **Queued Emails**: Contact notifications and replies implement `ShouldQueue`. Run `php artisan queue:work` (or `queue:listen` via `composer dev`).
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+See [docs/deployment.md](docs/deployment.md) for full deployment and verification notes.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# writer
-# writer
-# writer
+## Testing & Code Quality
+
+```bash
+# Backend feature & unit tests (PHPUnit)
+php artisan test
+
+# Frontend regression tests (Node test runner)
+npm test
+
+# Static analysis (PHPStan / Larastan)
+php vendor/bin/phpstan analyse --memory-limit=1G
+
+# Code style check (Laravel Pint)
+php vendor/bin/pint --test
+
+# Production asset build (Vite)
+npm run build
+```
+
+---
+
+## Project Structure
+
+```text
+app/
+├── Console/Commands/       # Scheduled post publisher
+├── Http/
+│   ├── Controllers/        # Public, Auth, and Dashboard controllers
+│   ├── Middleware/         # EnsureAdmin, EnsureActiveUser, CachePublicResponses, HandleInertiaRequests
+│   └── Requests/           # FormRequest validation classes
+├── Jobs/ & Mail/           # Queued contact notification & reply mailers
+├── Models/                 # Post, Book, BookLink, Category, Genre, Comment, Like, Setting, Author*
+├── Policies/               # Ownership & moderation policies
+└── Services/               # SlugService, TermSyncService
+resources/
+├── css/app.css             # Typography, monochrome tokens, paper texture & component classes
+├── js/
+│   ├── Components/         # BookCard, PostCard, Comments, LikeButton, ConfirmModal, ToastContainer
+│   ├── Layouts/            # AppLayout (public), GuestLayout (auth), AdminLayout (dashboard)
+│   └── Pages/              # Public, Auth, and Dashboard Inertia pages
+└── views/                  # app.blade.php, rss.blade.php, robots.blade.php, email templates
+```
+
+---
+
+## Credits & License
+
+- Crafted by [ProDo](https://prodo.top/) by [Shovon](https://jis.prodo.top/)
+- Licensed under the [MIT License](https://opensource.org/licenses/MIT).
