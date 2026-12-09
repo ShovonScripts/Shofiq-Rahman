@@ -246,7 +246,7 @@ export default {
               <button @click="toggleUserDropdown"
                       class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 focus-bangla"
                       aria-haspopup="true" :aria-expanded="isUserDropdownOpen">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-zinc-1000 to-purple-600 text-white grid place-items-center text-sm font-semibold">
+                <div class="w-8 h-8 rounded-full bg-zinc-900 text-white grid place-items-center text-sm font-semibold">
                   {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
                 </div>
                 <div class="hidden lg:block text-left">
@@ -362,7 +362,7 @@ export default {
             <div v-if="user" class="pt-4 border-t border-gray-200">
               <div class="px-4 py-2 text-sm text-muted font-sans">লগইন করেছেন</div>
               <div class="flex items-center gap-3 px-4 py-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-zinc-1000 to-purple-600 text-white grid place-items-center font-semibold">
+                <div class="w-10 h-10 rounded-full bg-zinc-900 text-white grid place-items-center font-semibold">
                   {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
                 </div>
                 <div>

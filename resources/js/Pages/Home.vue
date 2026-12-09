@@ -352,11 +352,11 @@ export default {
               >
               <div
                 v-else
-                class="w-full aspect-square bg-gradient-to-br from-zinc-100 to-purple-50 flex items-center justify-center"
+                class="w-full aspect-square bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center"
               >
                 <div class="text-center p-6">
                   <div
-                    class="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-zinc-1000 to-purple-600 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
+                    class="w-16 h-16 sm:w-20 sm:h-20 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
                   >
                     {{ authorDetails.name.charAt(0) }}
                   </div>

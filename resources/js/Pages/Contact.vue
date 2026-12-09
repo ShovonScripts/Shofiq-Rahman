@@ -10,6 +10,7 @@ const form = useForm({
   email: '',
   subject: '',
   message: '',
+  website: '',
 })
 
 const onSubmit = () => {
@@ -131,6 +132,16 @@ const onSubmit = () => {
                   {{ form.errors.message }}
                 </p>
               </div>
+
+              <!-- Honeypot anti-spam -->
+              <input
+                type="text"
+                v-model="form.website"
+                tabindex="-1"
+                autocomplete="off"
+                aria-hidden="true"
+                class="absolute -left-[9999px] -top-[9999px]"
+              />
 
               <!-- Submit (standardized) -->
               <div

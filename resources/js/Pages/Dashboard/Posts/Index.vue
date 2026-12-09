@@ -8,13 +8,29 @@ import { Link, router, Head } from '@inertiajs/vue3'
 defineOptions({ layout: AdminLayout })
 
 // ✅ Props
-defineProps({
+const props = defineProps({
   posts: { type: Object, default: () => ({ data: [], total: 0, from: 0, to: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null }) },
+  filters: { type: Object, default: () => ({ q: '', status: '' }) },
 })
 
 // ✅ Reactive state
 const busyId = ref(null)
 const pendingDeleteId = ref(null)
+const searchQ = ref(props.filters?.q || '')
+const statusFilter = ref(props.filters?.status || '')
+let searchTimer = null
+
+const applyFilters = () => {
+  router.get('/dashboard/posts', {
+    q: searchQ.value.trim() || undefined,
+    status: statusFilter.value || undefined,
+  }, { preserveState: true, preserveScroll: true })
+}
+
+const onSearchInput = () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(applyFilters, 300)
+}
 
 // ✅ Toggle publish/unpublish
 const onToggle = (id) => {
@@ -99,6 +115,31 @@ function getStatusText(status) {
         </svg>
         New Post
       </Link>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="bg-white rounded-xl border border-gray-200 p-4 mb-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          v-model="searchQ"
+          @input="onSearchInput"
+          type="search"
+          class="input-bangla flex-1"
+          placeholder="Search posts by title or slug..."
+          aria-label="Search posts"
+        />
+        <select
+          v-model="statusFilter"
+          @change="applyFilters"
+          class="input-bangla sm:w-44"
+          aria-label="Filter posts by status"
+        >
+          <option value="">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="scheduled">Scheduled</option>
+        </select>
+      </div>
     </div>
 
     <!-- Flash Message -->

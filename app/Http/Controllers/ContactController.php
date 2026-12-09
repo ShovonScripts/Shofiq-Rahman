@@ -10,6 +10,10 @@ class ContactController extends Controller
 {
     public function store(Request $request)
     {
+        if ($request->filled('website')) {
+            return back()->with('success', 'ধন্যবাদ! আপনার বার্তা আমরা পেয়েছি।');
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150'],

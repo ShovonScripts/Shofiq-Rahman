@@ -32,18 +32,24 @@ class PostController extends Controller
         $this->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $userId = Auth::id();
         if (! $userId) {
             abort(401, 'Login required');
         }
 
+        $q = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+
         $posts = Post::where('user_id', $userId)
             ->with('categories:id,name')
+            ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub->where('title', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%")))
+            ->when(in_array($status, ['draft', 'published', 'scheduled'], true), fn ($query) => $query->where('status', $status))
             ->orderByDesc('created_at')
             ->select('id', 'title', 'slug', 'status', 'published_at', 'created_at')
             ->paginate(10)
+            ->withQueryString()
             ->through(fn (Post $p) => [
                 'id' => $p->id,
                 'title' => $p->title,
@@ -54,7 +60,10 @@ class PostController extends Controller
                 'categories' => $p->categories->pluck('name')->join(', '),
             ]);
 
-        return Inertia::render('Dashboard/Posts/Index', ['posts' => $posts]);
+        return Inertia::render('Dashboard/Posts/Index', [
+            'posts' => $posts,
+            'filters' => ['q' => $q, 'status' => $status],
+        ]);
     }
 
     public function create()
@@ -85,6 +94,7 @@ class PostController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'remove_cover' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
 
@@ -221,6 +231,7 @@ class PostController extends Controller
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['required_if:status,scheduled', 'nullable', 'date'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'remove_cover' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
 
@@ -256,6 +267,8 @@ class PostController extends Controller
 
             if ($request->hasFile('cover')) {
                 $newCover = $request->file('cover')->store('covers', 'public');
+            } elseif ($request->boolean('remove_cover')) {
+                $newCover = null;
             }
 
             $meta = array_filter([

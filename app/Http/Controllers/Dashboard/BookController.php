@@ -31,12 +31,18 @@ class BookController extends Controller
         $this->middleware(['auth', \App\Http\Middleware\EnsureAdmin::class]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $q = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', ''));
+
         $books = Book::where('user_id', Auth::id())
             ->with(['author:id,name', 'genres:id,name'])
+            ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub->where('title', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%")))
+            ->when(in_array($status, ['draft', 'published'], true), fn ($query) => $query->where('status', $status))
             ->latest()
             ->paginate(15)
+            ->withQueryString()
             ->through(fn (Book $b) => [
                 'id' => $b->id,
                 'title' => $b->title,
@@ -49,7 +55,10 @@ class BookController extends Controller
                 'genre' => $b->genres->pluck('name')->join(', '),
             ]);
 
-        return Inertia::render('Dashboard/Books/Index', ['books' => $books]);
+        return Inertia::render('Dashboard/Books/Index', [
+            'books' => $books,
+            'filters' => ['q' => $q, 'status' => $status],
+        ]);
     }
 
     public function create()
@@ -81,6 +90,7 @@ class BookController extends Controller
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'remove_cover' => ['nullable', 'boolean'],
             'isbn' => ['nullable', 'string', 'max:32'],
             'language' => ['nullable', 'string', 'max:10'],
             'pages' => ['nullable', 'integer', 'min:1'],
@@ -239,6 +249,7 @@ class BookController extends Controller
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'remove_cover' => ['nullable', 'boolean'],
             'isbn' => ['nullable', 'string', 'max:32'],
             'language' => ['nullable', 'string', 'max:10'],
             'pages' => ['nullable', 'integer', 'min:1'],
@@ -260,9 +271,12 @@ class BookController extends Controller
         ]);
 
         $oldCover = $book->cover;
-        $coverPath = $request->hasFile('cover')
-            ? $request->file('cover')->store('books/covers', 'public')
-            : $oldCover;
+        $coverPath = $oldCover;
+        if ($request->hasFile('cover')) {
+            $coverPath = $request->file('cover')->store('books/covers', 'public');
+        } elseif ($request->boolean('remove_cover')) {
+            $coverPath = null;
+        }
 
         try {
             DB::transaction(function () use ($validated, $book, $coverPath) {

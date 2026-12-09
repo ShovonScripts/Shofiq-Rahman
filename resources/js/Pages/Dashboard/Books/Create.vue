@@ -14,6 +14,7 @@ const previewUrl = ref(null)
 
 const form = useForm({
   title: '', subtitle: '', description: '', status: 'draft', published_at: null, cover: null,
+  isbn: '', language: 'bn', pages: '', release_date: '',
   genres: [], categories: [], links: [],
 })
 
@@ -110,6 +111,28 @@ const submit = () => {
             <label class="label-bangla">Subtitle</label>
             <input v-model="form.subtitle" class="input-bangla" placeholder="Book subtitle (optional)" />
             <p v-if="form.errors.subtitle" class="text-sm text-red-600 mt-1">{{ form.errors.subtitle }}</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-4 gap-4">
+          <div>
+            <label class="label-bangla">ISBN</label>
+            <input v-model="form.isbn" class="input-bangla" placeholder="978-..." />
+            <p v-if="form.errors.isbn" class="text-sm text-red-600 mt-1">{{ form.errors.isbn }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Language</label>
+            <input v-model="form.language" class="input-bangla" placeholder="bn / en" />
+            <p v-if="form.errors.language" class="text-sm text-red-600 mt-1">{{ form.errors.language }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Pages</label>
+            <input v-model.number="form.pages" type="number" min="1" class="input-bangla" placeholder="e.g. 240" />
+            <p v-if="form.errors.pages" class="text-sm text-red-600 mt-1">{{ form.errors.pages }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Release Date</label>
+            <input v-model="form.release_date" type="date" class="input-bangla" />
+            <p v-if="form.errors.release_date" class="text-sm text-red-600 mt-1">{{ form.errors.release_date }}</p>
           </div>
         </div>
       </div>

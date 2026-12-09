@@ -37,13 +37,16 @@ const initialLinks = Array.isArray(props.book.links)
 const form = useForm({
   title: props.book.title ?? '', subtitle: props.book.subtitle ?? '',
   description: props.book.description ?? '', status: props.book.status ?? 'draft',
-  published_at: props.book.published_at ?? null, cover: null,
+  published_at: props.book.published_at ?? null, cover: null, remove_cover: false,
+  isbn: props.book.isbn ?? '', language: props.book.language ?? '',
+  pages: props.book.pages ?? '', release_date: props.book.release_date ?? '',
   genres: initialGenreIds, categories: initialCategoryIds, links: initialLinks,
 })
 
 const onCoverChange = (e) => {
   const file = e.target.files?.[0] ?? null
   form.cover = file
+  if (file) form.remove_cover = false
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
   previewUrl.value = file ? URL.createObjectURL(file) : null
 }
@@ -128,6 +131,28 @@ const submit = () => {
             <p v-if="form.errors.subtitle" class="text-sm text-red-600 mt-1">{{ form.errors.subtitle }}</p>
           </div>
         </div>
+        <div class="grid md:grid-cols-4 gap-4">
+          <div>
+            <label class="label-bangla">ISBN</label>
+            <input v-model="form.isbn" class="input-bangla" placeholder="978-..." />
+            <p v-if="form.errors.isbn" class="text-sm text-red-600 mt-1">{{ form.errors.isbn }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Language</label>
+            <input v-model="form.language" class="input-bangla" placeholder="bn / en" />
+            <p v-if="form.errors.language" class="text-sm text-red-600 mt-1">{{ form.errors.language }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Pages</label>
+            <input v-model.number="form.pages" type="number" min="1" class="input-bangla" placeholder="e.g. 240" />
+            <p v-if="form.errors.pages" class="text-sm text-red-600 mt-1">{{ form.errors.pages }}</p>
+          </div>
+          <div>
+            <label class="label-bangla">Release Date</label>
+            <input v-model="form.release_date" type="date" class="input-bangla" />
+            <p v-if="form.errors.release_date" class="text-sm text-red-600 mt-1">{{ form.errors.release_date }}</p>
+          </div>
+        </div>
       </div>
 
       <!-- Description -->
@@ -196,10 +221,22 @@ const submit = () => {
         </div>
         <div>
           <label class="label-bangla">Cover Image</label>
-          <div v-if="props.book.cover_url && !previewUrl" class="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
-            <p class="text-xs font-medium text-gray-700 mb-2">Current Cover:</p>
+          <div v-if="props.book.cover_url && !form.remove_cover && !previewUrl" class="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
+            <div class="flex items-center justify-between gap-4 mb-2">
+              <p class="text-xs font-medium text-gray-700">Current Cover:</p>
+              <button
+                type="button"
+                @click="form.remove_cover = true; form.cover = null"
+                class="text-xs font-medium text-red-600 hover:text-red-800 underline"
+              >
+                Remove Cover
+              </button>
+            </div>
             <img :src="props.book.cover_url" :alt="props.book.title || 'Book cover'" class="h-40 rounded border border-gray-200 object-cover" />
           </div>
+          <p v-else-if="form.remove_cover && !previewUrl" class="mb-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+            Current cover will be removed when you save.
+          </p>
           <input type="file" accept="image/*" @change="onCoverChange" class="input-bangla" />
           <p class="text-xs text-muted mt-1">JPG, PNG, WEBP, AVIF • Max 2MB</p>
           <p v-if="form.errors.cover" class="text-sm text-red-600 mt-1">{{ form.errors.cover }}</p>

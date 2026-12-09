@@ -110,6 +110,31 @@ class PostController extends Controller
                     'time' => $c->created_at->diffForHumans(),
                 ]),
             ],
+            'relatedPosts' => Post::published()
+                ->where('id', '!=', $post->id)
+                ->when(
+                    $post->categories->isNotEmpty() || $post->genres->isNotEmpty(),
+                    fn ($q) => $q->where(function ($sub) use ($post) {
+                        if ($post->categories->isNotEmpty()) {
+                            $sub->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $post->categories->pluck('id')));
+                        }
+                        if ($post->genres->isNotEmpty()) {
+                            $sub->orWhereHas('genres', fn ($g) => $g->whereIn('genres.id', $post->genres->pluck('id')));
+                        }
+                    })
+                )
+                ->recent()
+                ->limit(3)
+                ->get(['id', 'title', 'slug', 'excerpt', 'cover', 'reading_time', 'published_at'])
+                ->map(fn ($p) => [
+                    'id' => $p->id,
+                    'title' => $p->title,
+                    'slug' => $p->slug,
+                    'excerpt' => $p->excerpt,
+                    'cover_url' => $p->cover_url,
+                    'reading_time' => $p->reading_time,
+                    'date' => optional($p->published_at)->toDateString(),
+                ]),
         ]);
     }
 

@@ -11,7 +11,24 @@ const pendingDeleteId = ref(null)
 
 const props = defineProps({
   books: { type: Object, default: () => ({ data: [], total: 0, from: 0, to: 0, current_page: 1, last_page: 1, prev_page_url: null, next_page_url: null }) },
+  filters: { type: Object, default: () => ({ q: '', status: '' }) },
 })
+
+const searchQ = ref(props.filters?.q || '')
+const statusFilter = ref(props.filters?.status || '')
+let searchTimer = null
+
+const applyFilters = () => {
+  router.get('/dashboard/books', {
+    q: searchQ.value.trim() || undefined,
+    status: statusFilter.value || undefined,
+  }, { preserveState: true, preserveScroll: true })
+}
+
+const onSearchInput = () => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(applyFilters, 300)
+}
 
 const destroy = (id) => {
   pendingDeleteId.value = id
@@ -65,6 +82,30 @@ const getStatusBadgeClass = (status) => {
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
       Add New Book
     </Link>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="card-bangla mb-6 p-4">
+    <div class="flex flex-col sm:flex-row gap-3">
+      <input
+        v-model="searchQ"
+        @input="onSearchInput"
+        type="search"
+        class="input-bangla flex-1"
+        placeholder="Search books by title or slug..."
+        aria-label="Search books"
+      />
+      <select
+        v-model="statusFilter"
+        @change="applyFilters"
+        class="input-bangla sm:w-44"
+        aria-label="Filter books by status"
+      >
+        <option value="">All Statuses</option>
+        <option value="published">Published</option>
+        <option value="draft">Draft</option>
+      </select>
+    </div>
   </div>
 
   <!-- Flash -->

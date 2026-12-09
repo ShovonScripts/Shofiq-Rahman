@@ -6,6 +6,7 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import Comments from '../Components/Comments.vue'
 import LikeButton from '../Components/LikeButton.vue'
+import PostCard from '../Components/PostCard.vue'
 
 // Markdown parser
 const md = new MarkdownIt({
@@ -17,12 +18,16 @@ const md = new MarkdownIt({
 export default {
   name: 'PostShow',
   layout: AppLayout,
-  components: { Head, Link, Comments, LikeButton },
+  components: { Head, Link, Comments, LikeButton, PostCard },
   props: {
     post: {
       type: Object,
       required: true,
       default: () => ({}),
+    },
+    relatedPosts: {
+      type: Array,
+      default: () => [],
     },
   },
 
@@ -286,9 +291,17 @@ export default {
         />
       </section>
 
+      <!-- Related Posts -->
+      <section v-if="relatedPosts?.length" class="mt-10 sm:mt-12 px-3 sm:px-0">
+        <h2 class="heading-bangla text-xl sm:text-2xl mb-5">আরও পড়ুন</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <PostCard v-for="rel in relatedPosts" :key="rel.id" :post="rel" />
+        </div>
+      </section>
+
       <!-- CTA Section -->
       <section class="mt-10 sm:mt-12 mb-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
+        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-stone-100 border border-stone-200 shadow-sm">
           <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
             <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">আরও লেখা পড়ুন</h3>
             <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">আরও লেখা এক্সপ্লোর করুন</p>

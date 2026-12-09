@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue'
 import { Head, usePage, Link } from '@inertiajs/vue3'
-import { marked } from 'marked'
+import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 
 const page = usePage()
 const profile = computed(() => page.props?.profile || null)
-const md = (t) => (t ? DOMPurify.sanitize(marked.parse(t)) : '')
+const parser = new MarkdownIt({ html: false, linkify: true, breaks: true })
+const md = (t) => (t ? DOMPurify.sanitize(parser.render(t)) : '')
 
 /* Bengali date formatter (handles ISO/YYYY) */
 const formatBnDate = (val) => {
@@ -33,7 +34,7 @@ const formatBnDate = (val) => {
     <!-- ===== Cover (fixed 16:9), avatar UNDER it (no overlap) ===== -->
     <section v-if="profile" class="w-full bg-white">
       <!-- 16:9 cover -->
-      <div class="relative aspect-w-16 aspect-h-9 bg-gray-200">
+      <div class="relative aspect-[16/9] max-h-[360px] bg-stone-200 overflow-hidden">
         <img
           v-if="profile.cover_url"
           :src="profile.cover_url"
@@ -42,7 +43,7 @@ const formatBnDate = (val) => {
           loading="lazy"
           decoding="async"
         />
-        <div v-else class="absolute inset-0 bg-gradient-to-r from-zinc-1000 to-purple-600" />
+        <div v-else class="absolute inset-0 bg-gradient-to-r from-zinc-900 to-neutral-800" />
       </div>
 
       <!-- Avatar directly under the cover -->

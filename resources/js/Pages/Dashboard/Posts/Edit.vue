@@ -21,6 +21,7 @@ const form = useForm({
   published_at: props.post.published_at,
   category_ids: [...(props.post.selected_category_ids || [])],
   cover: null,
+  remove_cover: false,
   meta_title: props.post.meta_title || '',
   meta_description: props.post.meta_description || '',
   genre_ids: [...(props.post.selected_genre_ids || [])],
@@ -32,6 +33,7 @@ const previewUrl = ref(null)
 const onCoverChange = (e) => {
   const file = e.target.files?.[0] ?? null
   form.cover = file
+  if (file) form.remove_cover = false
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
   previewUrl.value = file ? URL.createObjectURL(file) : null
 }
@@ -234,8 +236,17 @@ function getStatusText(status) {
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Cover Image</h3>
             
             <!-- Current Cover -->
-            <div v-if="props.post.cover_url" class="mb-4">
-              <p class="text-sm font-medium text-gray-700 mb-2">Current Cover:</p>
+            <div v-if="props.post.cover_url && !form.remove_cover && !previewUrl" class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-sm font-medium text-gray-700">Current Cover:</p>
+                <button
+                  type="button"
+                  @click="form.remove_cover = true; form.cover = null"
+                  class="text-xs font-medium text-red-600 hover:text-red-800 underline"
+                >
+                  Remove Cover
+                </button>
+              </div>
               <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
                 <img
                   :src="props.post.cover_url"
@@ -245,6 +256,9 @@ function getStatusText(status) {
                 />
               </div>
             </div>
+            <p v-else-if="form.remove_cover && !previewUrl" class="mb-4 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Current cover will be removed when you save.
+            </p>
 
             <!-- New Cover -->
             <div>
