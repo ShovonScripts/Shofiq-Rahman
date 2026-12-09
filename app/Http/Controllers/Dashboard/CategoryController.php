@@ -22,6 +22,7 @@ class CategoryController extends Controller
         $q = trim((string) $request->get('q', ''));
 
         $categories = Category::query()
+            ->withCount('posts')
             ->when($q, fn ($sql) => $sql->where('name', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%"))
             ->orderBy('name')
             ->paginate(20)

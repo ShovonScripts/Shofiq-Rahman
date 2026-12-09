@@ -1,4 +1,5 @@
 <script setup>
+import { ref, onBeforeUnmount } from 'vue'
 import { useForm, Link, Head } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 
@@ -9,14 +10,23 @@ const props = defineProps({
   categories: { type: Array, default: () => [] },
 })
 
+const previewUrl = ref(null)
+
 const form = useForm({
   title: '', subtitle: '', description: '', status: 'draft', published_at: null, cover: null,
   genres: [], categories: [], links: [],
 })
 
 const onCoverChange = (e) => {
-  form.cover = e.target.files?.[0] ?? null
+  const file = e.target.files?.[0] ?? null
+  form.cover = file
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  previewUrl.value = file ? URL.createObjectURL(file) : null
 }
+
+onBeforeUnmount(() => {
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+})
 
 const addLink = () => {
   form.links.push({ label: '', url: '', is_primary: false, sort_order: form.links.length })
@@ -39,10 +49,21 @@ const submit = () => {
         title: trimmedTitle,
         genres: toCsv(data.genres, props.genres),
         categories: toCsv(data.categories, props.categories),
+        links: (data.links || []).map((l, idx) => ({
+          label: (l.label || '').trim() || 'Buy',
+          url: (l.url || '').trim(),
+          is_primary: !!l.is_primary,
+          sort_order: Number.isFinite(l.sort_order) ? l.sort_order : idx,
+        })).filter(l => l.url !== ''),
       }
     })
     .post('/dashboard/books', {
-      forceFormData: true, preserveScroll: true, onSuccess: () => form.reset(),
+      forceFormData: true, preserveScroll: true,
+      onSuccess: () => {
+        if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+        previewUrl.value = null
+        form.reset()
+      },
     })
 }
 </script>
@@ -160,8 +181,57 @@ const submit = () => {
         <div>
           <label class="label-bangla">Cover Image</label>
           <input type="file" accept="image/*" @change="onCoverChange" class="input-bangla" />
+          <p class="text-xs text-muted mt-1">JPG, PNG, WEBP, AVIF • Max 2MB</p>
           <p v-if="form.errors.cover" class="text-sm text-red-600 mt-1">{{ form.errors.cover }}</p>
+          <div v-if="previewUrl" class="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
+            <p class="text-xs font-medium text-gray-700 mb-2">Cover Preview:</p>
+            <img :src="previewUrl" alt="Cover preview" class="h-40 rounded border border-gray-200 object-cover" />
+          </div>
         </div>
+      </div>
+
+      <!-- Purchase Links -->
+      <div class="card-bangla-header">
+        <h3 class="heading-bangla heading-bangla-3">Purchase Links</h3>
+        <p class="text-muted text-sm">Where readers can buy this book (optional)</p>
+      </div>
+      <div class="space-y-4 px-6 pb-6">
+        <div class="flex items-center justify-between">
+          <span class="label-bangla">Links</span>
+          <button type="button" @click="addLink" class="btn-bangla btn-bangla-secondary text-sm flex items-center gap-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Link
+          </button>
+        </div>
+        <div v-if="form.links.length" class="space-y-4">
+          <div v-for="(link, index) in form.links" :key="index" class="card-bangla p-4">
+            <div class="grid md:grid-cols-12 gap-4 items-end">
+              <div class="md:col-span-3">
+                <label class="label-bangla text-sm">Label</label>
+                <input v-model="link.label" class="input-bangla" placeholder="e.g. Rokomari" />
+              </div>
+              <div class="md:col-span-5">
+                <label class="label-bangla text-sm">URL</label>
+                <input v-model="link.url" class="input-bangla" placeholder="https://..." />
+                <p v-if="form.errors[`links.${index}.url`]" class="text-xs text-red-600 mt-1">{{ form.errors[`links.${index}.url`] }}</p>
+              </div>
+              <div class="md:col-span-2">
+                <label class="label-bangla text-sm">Order</label>
+                <input v-model.number="link.sort_order" type="number" class="input-bangla" />
+              </div>
+              <div class="md:col-span-2 flex items-center gap-4">
+                <label class="flex items-center">
+                  <input type="checkbox" v-model="link.is_primary" class="w-4 h-4 text-zinc-900 rounded focus:ring-zinc-900 focus:ring-2" />
+                  <span class="ml-2 text-sm text-gray-700">Primary</span>
+                </label>
+                <button type="button" @click="removeLink(index)" class="btn-bangla btn-bangla-ghost text-sm text-red-600 flex items-center gap-1" aria-label="Remove link">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p v-if="form.errors.links" class="text-sm text-red-600">{{ form.errors.links }}</p>
       </div>
 
       <!-- Actions -->

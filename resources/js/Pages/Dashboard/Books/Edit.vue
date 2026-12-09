@@ -1,4 +1,5 @@
 <script setup>
+import { ref, onBeforeUnmount } from 'vue'
 import { useForm, Link, Head, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 
@@ -9,6 +10,8 @@ const props = defineProps({
   genres: { type: Array, default: () => [] },
   categories: { type: Array, default: () => [] },
 })
+
+const previewUrl = ref(null)
 
 const initialGenreIds = Array.isArray(props.book.genre_ids)
   ? [...props.book.genre_ids]
@@ -39,8 +42,15 @@ const form = useForm({
 })
 
 const onCoverChange = (e) => {
-  form.cover = e.target.files?.[0] ?? null
+  const file = e.target.files?.[0] ?? null
+  form.cover = file
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  previewUrl.value = file ? URL.createObjectURL(file) : null
 }
+
+onBeforeUnmount(() => {
+  if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+})
 
 const addLink = () => {
   form.links.push({ label: '', url: '', is_primary: false, sort_order: form.links.length })
@@ -186,8 +196,17 @@ const submit = () => {
         </div>
         <div>
           <label class="label-bangla">Cover Image</label>
+          <div v-if="props.book.cover_url && !previewUrl" class="mb-3 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
+            <p class="text-xs font-medium text-gray-700 mb-2">Current Cover:</p>
+            <img :src="props.book.cover_url" :alt="props.book.title || 'Book cover'" class="h-40 rounded border border-gray-200 object-cover" />
+          </div>
           <input type="file" accept="image/*" @change="onCoverChange" class="input-bangla" />
+          <p class="text-xs text-muted mt-1">JPG, PNG, WEBP, AVIF • Max 2MB</p>
           <p v-if="form.errors.cover" class="text-sm text-red-600 mt-1">{{ form.errors.cover }}</p>
+          <div v-if="previewUrl" class="mt-3 p-3 bg-gray-50 rounded-lg border border-gray-200 inline-block">
+            <p class="text-xs font-medium text-gray-700 mb-2">New Cover Preview:</p>
+            <img :src="previewUrl" alt="New cover preview" class="h-40 rounded border border-gray-200 object-cover" />
+          </div>
         </div>
       </div>
 
@@ -214,6 +233,7 @@ const submit = () => {
               <div class="md:col-span-5">
                 <label class="label-bangla text-sm">URL</label>
                 <input v-model="link.url" class="input-bangla" placeholder="https://..." />
+                <p v-if="form.errors[`links.${index}.url`]" class="text-xs text-red-600 mt-1">{{ form.errors[`links.${index}.url`] }}</p>
               </div>
               <div class="md:col-span-2">
                 <label class="label-bangla text-sm">Order</label>

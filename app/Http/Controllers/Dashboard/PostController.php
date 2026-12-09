@@ -84,7 +84,7 @@ class PostController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
 
@@ -220,7 +220,7 @@ class PostController extends Controller
             'body' => ['required', 'string'],
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['required_if:status,scheduled', 'nullable', 'date'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
 
@@ -341,12 +341,10 @@ class PostController extends Controller
     {
         $this->authorize('delete', $post);
 
+        $cover = $post->cover;
+
         DB::beginTransaction();
         try {
-            if ($post->cover) {
-                Storage::disk('public')->delete($post->cover);
-            }
-
             // detach relations
             $post->categories()->sync([]);
             $post->genres()->sync([]);
@@ -356,6 +354,10 @@ class PostController extends Controller
             $post->delete();
 
             DB::commit();
+
+            if ($cover) {
+                Storage::disk('public')->delete($cover);
+            }
 
             Cache::forget(CacheKeys::latestPosts());
             Cache::forget(CacheKeys::categoriesWithPostCount());
