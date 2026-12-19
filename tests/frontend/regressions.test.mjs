@@ -193,6 +193,14 @@ test('authors do not see admin-only navigation', () => {
   }
 })
 
+test('authors see analytics navigation alongside admin', () => {
+  const layout = component('Layouts/AdminLayout.vue', { router: {} })
+  const authorItems = layout.computed.nav.call({ user: { role: 'author' } }).flatMap(group => group.items.map(item => item.label))
+  const adminItems = layout.computed.nav.call({ user: { role: 'admin' } }).flatMap(group => group.items.map(item => item.label))
+  assert.equal(authorItems.includes('Analytics'), true)
+  assert.equal(adminItems.includes('Analytics'), true)
+})
+
 function bookmarkHarness({ user = { id: 1 }, post = async () => ({ data: { bookmarked: true, count: 1 } }) } = {}) {
   const visits = []
   const calls = []

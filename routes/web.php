@@ -7,6 +7,7 @@ use App\Http\Controllers\BookmarkController;
 // Public controllers
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Dashboard\AnalyticsController;
 use App\Http\Controllers\Dashboard\AuthorAchievementController;
 use App\Http\Controllers\Dashboard\AuthorEventController;
 use App\Http\Controllers\Dashboard\AuthorProfileController;
@@ -303,6 +304,9 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
         Route::get('/seo', [SeoController::class, 'index'])->name('seo.index');
         Route::patch('/seo', [SeoController::class, 'update'])->name('seo.update');
         Route::get('/seo/analyze', [SeoController::class, 'analyze'])->name('seo.analyze');
+
+        // Purchase Link Analytics
+        Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 
         /*
         |--------------------------------------------------------------------------
