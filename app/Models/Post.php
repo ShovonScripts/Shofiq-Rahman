@@ -79,6 +79,25 @@ class Post extends Model
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    public function bookmarks(): MorphMany
+    {
+        return $this->morphMany(Bookmark::class, 'bookmarkable');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === 'published'
+            && $this->published_at !== null
+            && $this->published_at->lte(now());
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (self $post): void {
+            $post->bookmarks()->delete();
+        });
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Accessors

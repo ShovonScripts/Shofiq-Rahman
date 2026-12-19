@@ -72,6 +72,11 @@ class User extends Authenticatable
         return $this->hasMany(\App\Models\Post::class);
     }
 
+    public function bookmarks()
+    {
+        return $this->hasMany(\App\Models\Bookmark::class);
+    }
+
     /* -----------------------------------------------------------------
      | Mutators / Normalizers
      |------------------------------------------------------------------*/

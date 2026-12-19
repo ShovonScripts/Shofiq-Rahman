@@ -192,3 +192,44 @@ test('authors do not see admin-only navigation', () => {
     assert.equal(adminItems.includes(item), true)
   }
 })
+
+function bookmarkHarness({ user = { id: 1 }, post = async () => ({ data: { bookmarked: true, count: 1 } }) } = {}) {
+  const visits = []
+  const calls = []
+  const props = reactive({ type: 'post', id: 4, initiallyBookmarked: false })
+  const options = component('Components/BookmarkButton.vue', {
+    usePage: () => ({ props: { auth: { user } } }),
+    router: { visit: url => visits.push(url) },
+    axios: { post: (...args) => { calls.push(args); return post(...args) } },
+  })
+  return { state: setup(options, props), props, visits, calls }
+}
+
+test('bookmarks use the JSON response and sync prop updates', async () => {
+  const { state, calls, props } = bookmarkHarness()
+  await state.toggle()
+  assert.equal(calls[0][0], '/bookmarks/toggle')
+  assert.equal(calls[0][2].headers.Accept, 'application/json')
+  assert.equal(state.bookmarked.value, true)
+  assert.equal(state.loading.value, false)
+  props.initiallyBookmarked = true
+  await nextTick()
+  props.initiallyBookmarked = false
+  await nextTick()
+  assert.equal(state.bookmarked.value, false)
+})
+
+test('guest bookmarks navigate to login without a JSON request', async () => {
+  const { state, visits, calls } = bookmarkHarness({ user: null })
+  await state.toggle()
+  assert.deepEqual(visits, ['/login'])
+  assert.equal(calls.length, 0)
+})
+
+test('failed bookmarks retain previous state and surface an error', async () => {
+  const { state } = bookmarkHarness({ post: async () => { throw new Error('Network unavailable') } })
+  await state.toggle()
+  assert.equal(state.bookmarked.value, false)
+  assert.equal(state.loading.value, false)
+  assert.ok(state.error.value)
+})

@@ -6,13 +6,14 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import Comments from '../../Components/Comments.vue'
 import LikeButton from '../../Components/LikeButton.vue'
+import BookmarkButton from '../../Components/BookmarkButton.vue'
 
 const md = new MarkdownIt({ html:false, linkify:true, breaks:true })
 
 export default {
   name: 'BooksShow',
   layout: AppLayout,
-  components: { Head, Link, Comments, LikeButton },
+  components: { Head, Link, Comments, LikeButton, BookmarkButton },
   props: {
     book: {
       type: Object,
@@ -119,12 +120,17 @@ export default {
             </div>
 
             <div class="p-4 sm:p-6 space-y-4">
-              <div class="flex justify-center">
+              <div class="flex justify-center items-center gap-2 flex-wrap">
                 <LikeButton
                   :type="'book'"
                   :id="book.id"
                   :initialCount="book.likes_count || 0"
                   :initiallyLiked="book.liked_by_me || false"
+                />
+                <BookmarkButton
+                  :type="'book'"
+                  :id="book.id"
+                  :initiallyBookmarked="book.bookmarked_by_me || false"
                 />
               </div>
 

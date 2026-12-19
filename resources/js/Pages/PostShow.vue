@@ -6,6 +6,7 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import Comments from '../Components/Comments.vue'
 import LikeButton from '../Components/LikeButton.vue'
+import BookmarkButton from '../Components/BookmarkButton.vue'
 import PostCard from '../Components/PostCard.vue'
 
 // Markdown parser
@@ -18,7 +19,7 @@ const md = new MarkdownIt({
 export default {
   name: 'PostShow',
   layout: AppLayout,
-  components: { Head, Link, Comments, LikeButton, PostCard },
+  components: { Head, Link, Comments, LikeButton, BookmarkButton, PostCard },
   props: {
     post: {
       type: Object,
@@ -238,12 +239,19 @@ export default {
 
           <!-- Like & Share Bar -->
           <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
-            <LikeButton
-              :type="'post'"
-              :id="post.id"
-              :initialCount="post.likes_count || 0"
-              :initiallyLiked="post.liked_by_me || false"
-            />
+            <div class="flex items-center gap-2">
+              <LikeButton
+                :type="'post'"
+                :id="post.id"
+                :initialCount="post.likes_count || 0"
+                :initiallyLiked="post.liked_by_me || false"
+              />
+              <BookmarkButton
+                :type="'post'"
+                :id="post.id"
+                :initiallyBookmarked="post.bookmarked_by_me || false"
+              />
+            </div>
 
             <div class="flex items-center gap-2 font-sans">
               <span class="text-xs text-muted mr-1">শেয়ার:</span>

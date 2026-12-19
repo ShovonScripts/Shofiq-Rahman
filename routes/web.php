@@ -3,6 +3,7 @@
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookLinkController as PublicBookLinkController;
+use App\Http\Controllers\BookmarkController;
 // Public controllers
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
@@ -341,9 +342,11 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
 Route::middleware(['auth', \App\Http\Middleware\EnsureActiveUser::class, 'throttle:10,1'])->group(function () {
     Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::post('/likes/toggle', [LikeController::class, 'toggle'])->name('likes.toggle');
+    Route::post('/bookmarks/toggle', [BookmarkController::class, 'toggle'])->name('bookmarks.toggle');
 });
 
 Route::middleware(['auth', \App\Http\Middleware\EnsureActiveUser::class])->group(function () {
+    Route::get('/reading-list', [BookmarkController::class, 'index'])->name('reading-list');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy')->whereNumber('comment');
 });
 

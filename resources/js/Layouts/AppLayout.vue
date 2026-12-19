@@ -269,6 +269,13 @@ export default {
                     ড্যাশবোর্ড
                   </Link>
                 </div>
+                <Link href="/reading-list" @click="closeUserDropdown"
+                      class="flex items-center px-4 py-2 text-sm text-ink hover:bg-gray-100 font-sans">
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                  </svg>
+                  সংরক্ষিত তালিকা
+                </Link>
                 <Link href="/profile" @click="closeUserDropdown"
                       class="flex items-center px-4 py-2 text-sm text-ink hover:bg-gray-100 font-sans">
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -374,6 +381,10 @@ export default {
                 <Link v-if="user.role === 'admin' || user.role === 'author'" href="/dashboard" @click="closeMobileMenu"
                       class="flex items-center px-4 py-3 text-sm text-ink hover:bg-gray-100 rounded-lg font-sans">
                   ড্যাশবোর্ড
+                </Link>
+                <Link href="/reading-list" @click="closeMobileMenu"
+                      class="flex items-center px-4 py-3 text-sm text-ink hover:bg-gray-100 rounded-lg font-sans">
+                  সংরক্ষিত তালিকা
                 </Link>
                 <Link href="/profile" @click="closeMobileMenu"
                       class="flex items-center px-4 py-3 text-sm text-ink hover:bg-gray-100 rounded-lg font-sans">

@@ -86,6 +86,10 @@ class PostController extends Controller
             ? $post->likes()->where('user_id', auth()->id())->exists()
             : false;
 
+        $bookmarkedByMe = auth()->check()
+            ? $post->bookmarks()->where('user_id', auth()->id())->exists()
+            : false;
+
         return Inertia::render('PostShow', [
             'post' => [
                 'id' => $post->id,
@@ -102,6 +106,7 @@ class PostController extends Controller
                 'genres' => $post->genres->map(fn ($g) => ['name' => $g->name, 'slug' => $g->slug]),
                 'likes_count' => (int) $post->likes_count,
                 'liked_by_me' => $likedByMe,
+                'bookmarked_by_me' => $bookmarkedByMe,
                 'comments' => $post->comments->map(fn ($c) => [
                     'id' => $c->id,
                     'body' => $c->body,

@@ -182,6 +182,10 @@ class BookController extends Controller
             ? $book->likes()->where('user_id', Auth::id())->exists()
             : false;
 
+        $bookmarkedByMe = Auth::check()
+            ? $book->bookmarks()->where('user_id', Auth::id())->exists()
+            : false;
+
         return Inertia::render('Books/Show', [
             'book' => [
                 'id' => $book->id,
@@ -211,6 +215,7 @@ class BookController extends Controller
                 ],
                 'likes_count' => (int) $book->likes_count,
                 'liked_by_me' => $likedByMe,
+                'bookmarked_by_me' => $bookmarkedByMe,
                 'comments' => $book->comments->map(fn ($c) => [
                     'id' => $c->id,
                     'body' => $c->body,
