@@ -49,6 +49,7 @@ export default {
       return [
         { label: 'হোম',    href: r('home') || '/',                path: '/' },
         { label: 'লেখালেখি',    href: r('blog') || '/blog',            path: '/blog' },
+        { label: 'ধারাবাহিক', href: r('series.index') || '/series', path: '/series' },
         { label: 'বই',   href: r('books.index') || '/books',    path: '/books' },
         { label: 'পরিচিতি',   href: r('about') || '/about',          path: '/about' },
         { label: 'যোগাযোগ', href: r('contact') || '/contact',      path: '/contact' },

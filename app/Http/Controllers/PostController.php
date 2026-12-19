@@ -76,11 +76,12 @@ class PostController extends Controller
                 'categories:id,name,slug',
                 'author:id,name',
                 'genres:id,name,slug',
+                'series:id,title,slug,status',
                 'comments' => fn ($q) => $q->approved()->with('author:id,name')->latest()->limit(50),
             ])
             ->withCount('likes')
             ->where('slug', $slug)
-            ->firstOrFail(['id', 'user_id', 'title', 'slug', 'body', 'reading_time', 'published_at', 'cover', 'meta_json']);
+            ->firstOrFail(['id', 'user_id', 'series_id', 'series_order', 'title', 'slug', 'body', 'reading_time', 'published_at', 'cover', 'meta_json']);
 
         $likedByMe = auth()->check()
             ? $post->likes()->where('user_id', auth()->id())->exists()
@@ -89,6 +90,36 @@ class PostController extends Controller
         $bookmarkedByMe = auth()->check()
             ? $post->bookmarks()->where('user_id', auth()->id())->exists()
             : false;
+
+        $seriesContext = null;
+        $series = $post->series;
+        if ($series instanceof \App\Models\Series && $series->status === 'published') {
+            $chapters = $series->publishedPosts()
+                ->get(['id', 'title', 'slug', 'series_order', 'published_at'])
+                ->values();
+
+            $currentIndex = $chapters->search(fn ($item) => $item->id === $post->id);
+            if ($currentIndex !== false) {
+                $prev = $currentIndex > 0 ? $chapters->get($currentIndex - 1) : null;
+                $next = $currentIndex < $chapters->count() - 1 ? $chapters->get($currentIndex + 1) : null;
+
+                $seriesContext = [
+                    'id' => $series->id,
+                    'title' => $series->title,
+                    'slug' => $series->slug,
+                    'current_part' => $currentIndex + 1,
+                    'total_parts' => $chapters->count(),
+                    'prev' => $prev ? ['title' => $prev->title, 'slug' => $prev->slug] : null,
+                    'next' => $next ? ['title' => $next->title, 'slug' => $next->slug] : null,
+                    'parts' => $chapters->map(fn ($item, int $idx) => [
+                        'id' => $item->id,
+                        'part_number' => $idx + 1,
+                        'title' => $item->title,
+                        'slug' => $item->slug,
+                    ])->values(),
+                ];
+            }
+        }
 
         return Inertia::render('PostShow', [
             'post' => [
@@ -107,6 +138,7 @@ class PostController extends Controller
                 'likes_count' => (int) $post->likes_count,
                 'liked_by_me' => $likedByMe,
                 'bookmarked_by_me' => $bookmarkedByMe,
+                'series' => $seriesContext,
                 'comments' => $post->comments->map(fn ($c) => [
                     'id' => $c->id,
                     'body' => $c->body,

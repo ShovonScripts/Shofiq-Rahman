@@ -11,6 +11,7 @@ const props = defineProps({
   post: Object,
   allGenres: { type: Array, default: () => [] },
   allCategories: { type: Array, default: () => [] },
+  allSeries: { type: Array, default: () => [] },
 })
 
 // ✅ Form setup
@@ -25,6 +26,8 @@ const form = useForm({
   meta_title: props.post.meta_title || '',
   meta_description: props.post.meta_description || '',
   genre_ids: [...(props.post.selected_genre_ids || [])],
+  series_id: props.post.series_id ?? null,
+  series_order: props.post.series_order ?? null,
 })
 
 // ✅ Cover preview logic
@@ -204,6 +207,42 @@ function getStatusText(status) {
             </select>
             <div class="text-red-600 text-sm mt-1" v-if="form.errors.category_ids">{{ form.errors.category_ids }}</div>
             <p class="text-sm text-gray-500 mt-1">Hold Ctrl (or Cmd) to select multiple categories</p>
+          </div>
+
+          <!-- Series (optional) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2" for="series_id">
+                Series (Optional)
+              </label>
+              <select
+                id="series_id"
+                v-model="form.series_id"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
+                :disabled="form.processing"
+              >
+                <option :value="null">— None —</option>
+                <option v-for="s in props.allSeries" :key="s.id" :value="s.id">
+                  {{ s.title }}
+                </option>
+              </select>
+              <div class="text-red-600 text-sm mt-1" v-if="form.errors.series_id">{{ form.errors.series_id }}</div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2" for="series_order">
+                Part #
+              </label>
+              <input
+                id="series_order"
+                type="number"
+                min="1"
+                v-model="form.series_order"
+                placeholder="1"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
+                :disabled="form.processing || !form.series_id"
+              />
+              <div class="text-red-600 text-sm mt-1" v-if="form.errors.series_order">{{ form.errors.series_order }}</div>
+            </div>
           </div>
 
           <!-- Genres -->

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Genre;
 use App\Models\Post;
+use App\Models\Series;
 use App\Services\ReadingTimeService;
 use App\Services\SlugService;
 use App\Services\TermSyncService;
@@ -70,9 +71,15 @@ class PostController extends Controller
     {
         $this->authorize('create', Post::class);
 
+        $user = request()->user();
+
         return Inertia::render('Dashboard/Posts/Create', [
             'allGenres' => Genre::orderBy('name')->get(['id', 'name', 'slug']),
             'allCategories' => Category::orderBy('name')->get(['id', 'name']), // 🆕
+            'allSeries' => Series::query()
+                ->when($user && ! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))
+                ->orderBy('title')
+                ->get(['id', 'title']),
         ]);
     }
 
@@ -107,7 +114,18 @@ class PostController extends Controller
             // legacy CSV (still accepted)
             'categories' => ['nullable', 'string', 'max:500'],
             'genres' => ['nullable', 'string', 'max:500'],
+            'series_id' => ['nullable', 'integer', 'exists:series,id'],
+            'series_order' => ['nullable', 'integer', 'min:1'],
         ]);
+
+        if (! empty($data['series_id']) && $request->user() && ! $request->user()->isAdmin()) {
+            $ownsSeries = Series::whereKey($data['series_id'])
+                ->where('user_id', $request->user()->id)
+                ->exists();
+            if (! $ownsSeries) {
+                abort(403, 'You can only assign posts to your own series.');
+            }
+        }
 
         $userId = optional($request->user())->id ?: (app()->environment('local') ? 1 : null);
         if (! $userId) {
@@ -139,6 +157,8 @@ class PostController extends Controller
 
             $post = Post::create([
                 'user_id' => $userId,
+                'series_id' => $data['series_id'] ?? null,
+                'series_order' => ! empty($data['series_id']) ? ($data['series_order'] ?? null) : null,
                 'title' => $data['title'],
                 'slug' => $slug,
                 'excerpt' => $excerpt,
@@ -207,9 +227,15 @@ class PostController extends Controller
                 // multi-select selected ids
                 'selected_category_ids' => $selectedCategoryIds,
                 'selected_genre_ids' => $selectedGenreIds,
+                'series_id' => $post->series_id,
+                'series_order' => $post->series_order,
             ],
             'allGenres' => Genre::orderBy('name')->get(['id', 'name', 'slug']),
             'allCategories' => Category::orderBy('name')->get(['id', 'name']),
+            'allSeries' => Series::query()
+                ->when(request()->user() && ! request()->user()->isAdmin(), fn ($q) => $q->where('user_id', request()->user()->id))
+                ->orderBy('title')
+                ->get(['id', 'title']),
         ]);
     }
 
@@ -244,7 +270,18 @@ class PostController extends Controller
             // legacy CSV fallback
             'categories' => ['nullable', 'string', 'max:500'],
             'genres' => ['nullable', 'string', 'max:500'],
+            'series_id' => ['nullable', 'integer', 'exists:series,id'],
+            'series_order' => ['nullable', 'integer', 'min:1'],
         ]);
+
+        if (! empty($data['series_id']) && $request->user() && ! $request->user()->isAdmin()) {
+            $ownsSeries = Series::whereKey($data['series_id'])
+                ->where('user_id', $request->user()->id)
+                ->exists();
+            if (! $ownsSeries) {
+                abort(403, 'You can only assign posts to your own series.');
+            }
+        }
 
         $oldCover = $post->cover;
         $newCover = $oldCover;
@@ -276,7 +313,7 @@ class PostController extends Controller
                 'description' => $data['meta_description'] ?? null,
             ]);
 
-            $post->update([
+            $updatePayload = [
                 'title' => $data['title'],
                 'body' => $data['body'],
                 'excerpt' => $excerpt,
@@ -285,7 +322,18 @@ class PostController extends Controller
                 'published_at' => $publishedAt,
                 'cover' => $newCover,
                 'meta_json' => $meta ?: null,
-            ]);
+            ];
+
+            if (array_key_exists('series_id', $data)) {
+                $updatePayload['series_id'] = $data['series_id'];
+                $updatePayload['series_order'] = $data['series_id']
+                    ? ($data['series_order'] ?? $post->series_order)
+                    : null;
+            } elseif (array_key_exists('series_order', $data)) {
+                $updatePayload['series_order'] = $data['series_order'];
+            }
+
+            $post->update($updatePayload);
 
             // An omitted taxonomy is unchanged; an explicit empty selection clears it.
             if (array_key_exists('category_ids', $data)) {

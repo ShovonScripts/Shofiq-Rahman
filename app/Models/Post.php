@@ -15,6 +15,8 @@ class Post extends Model
 
     protected $fillable = [
         'user_id',
+        'series_id',
+        'series_order',
         'title',
         'slug',
         'excerpt',
@@ -29,6 +31,7 @@ class Post extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'meta_json' => 'array',
+        'series_order' => 'integer',
     ];
 
     protected $appends = ['cover_url'];
@@ -45,6 +48,11 @@ class Post extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function series(): BelongsTo
+    {
+        return $this->belongsTo(Series::class, 'series_id');
     }
 
     /**

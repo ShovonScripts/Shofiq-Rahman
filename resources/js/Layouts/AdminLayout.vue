@@ -42,6 +42,7 @@ export default {
           items: [
             { label: 'Homepage', adminOnly: true, href: r('dashboard.homepage.edit')  || '/dashboard/homepage',  path: '/dashboard/homepage',  icon: 'layout' },
             { label: 'Posts',     href: r('dashboard.posts.index')     || '/dashboard/posts',     path: '/dashboard/posts',     icon: 'posts' },
+            { label: 'Series',    href: r('dashboard.series.index')    || '/dashboard/series',    path: '/dashboard/series',    icon: 'posts' },
             { label: 'Books',     href: r('dashboard.books.index')     || '/dashboard/books',     path: '/dashboard/books',     icon: 'books' },
             { label: 'Genres',    href: r('dashboard.genres.index')    || '/dashboard/genres',    path: '/dashboard/genres',    icon: 'tag' },
             { label: 'Categories',href: r('dashboard.categories.index')|| '/dashboard/categories',path: '/dashboard/categories',icon: 'grid' },

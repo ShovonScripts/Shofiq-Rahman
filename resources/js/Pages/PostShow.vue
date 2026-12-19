@@ -229,6 +229,22 @@ export default {
         <!-- px-0 on mobile so text touches left/right edge (green line),
              with comfy gutters from sm+ -->
         <div class="px-0 sm:px-8 pb-6 sm:pb-8">
+          <!-- Series Banner (if part of a published series) -->
+          <div
+            v-if="post.series"
+            class="mb-6 rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-2 font-sans text-sm"
+          >
+            <div>
+              <span class="text-xs uppercase tracking-wider text-muted block">ধারাবাহিক</span>
+              <Link :href="`/series/${post.series.slug}`" class="font-semibold text-ink hover:underline">
+                {{ post.series.title }}
+              </Link>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-stone-200 text-xs font-medium text-ink">
+              পর্ব {{ post.series.current_part }} / {{ post.series.total_parts }}
+            </span>
+          </div>
+
           <!-- Markdown Content (neutralized horizontal margins) -->
           <div
             class="prose max-w-none sm:prose-lg m-0 p-0
@@ -236,6 +252,32 @@ export default {
                    prose-img:mx-0 prose-table:mx-0"
             v-html="htmlBody"
           ></div>
+
+          <!-- Series Prev / Next Navigation -->
+          <nav
+            v-if="post.series && (post.series.prev || post.series.next)"
+            aria-label="ধারাবাহিক পর্ব নেভিগেশন"
+            class="mt-8 pt-6 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-2 gap-3 font-sans"
+          >
+            <Link
+              v-if="post.series.prev"
+              :href="`/lekha/${post.series.prev.slug}`"
+              class="rounded-xl border border-stone-200 p-4 hover:border-zinc-900 transition-colors text-left"
+            >
+              <span class="text-xs text-muted block mb-1">← পূর্ববর্তী পর্ব</span>
+              <span class="font-semibold text-ink text-sm line-clamp-1">{{ post.series.prev.title }}</span>
+            </Link>
+            <div v-else class="hidden sm:block"></div>
+
+            <Link
+              v-if="post.series.next"
+              :href="`/lekha/${post.series.next.slug}`"
+              class="rounded-xl border border-stone-200 p-4 hover:border-zinc-900 transition-colors text-right"
+            >
+              <span class="text-xs text-muted block mb-1">পরবর্তী পর্ব →</span>
+              <span class="font-semibold text-ink text-sm line-clamp-1">{{ post.series.next.title }}</span>
+            </Link>
+          </nav>
 
           <!-- Like & Share Bar -->
           <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">

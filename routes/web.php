@@ -22,6 +22,7 @@ use App\Http\Controllers\Dashboard\GenreController as DashboardGenreController;
 use App\Http\Controllers\Dashboard\HomepageController;
 use App\Http\Controllers\Dashboard\PostController as DashboardPostController;
 use App\Http\Controllers\Dashboard\SeoController;
+use App\Http\Controllers\Dashboard\SeriesController as DashboardSeriesController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\UserController as AdminUserController;
 use App\Http\Controllers\FeedController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SeriesController;
 // Dashboard About controllers
 use App\Models\Book;
 use App\Models\BookPurchaseLink;
@@ -81,6 +83,10 @@ Route::get('/contact', fn () => Inertia::render('Contact'))->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.send');
+
+// Series
+Route::get('/series', [SeriesController::class, 'index'])->name('series.index');
+Route::get('/series/{slug}', [SeriesController::class, 'show'])->name('series.show');
 
 // Feeds
 Route::get('/feed', [FeedController::class, 'index'])->name('rss');
@@ -307,6 +313,11 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
 
         // Purchase Link Analytics
         Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
+
+        // Series management (Authors & Admins)
+        Route::resource('series', DashboardSeriesController::class)
+            ->except(['show'])
+            ->parameters(['series' => 'series']);
 
         /*
         |--------------------------------------------------------------------------
