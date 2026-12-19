@@ -177,6 +177,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::controller(PostController::class)->group(function () {
     Route::get('/blog', 'index')->name('blog');
     Route::get('/search', 'search')->name('search');
+    Route::get('/search/suggest', 'suggest')->middleware('throttle:60,1')->name('search.suggest');
     Route::get('/lekha/{slug}', 'show')->name('posts.show');
     Route::get('/categories', 'categoriesIndex')->name('categories.index');
     Route::get('/category/{slug}', 'byCategory')->name('category.show');

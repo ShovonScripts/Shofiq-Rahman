@@ -1,15 +1,17 @@
 <script>
 import { Head, Link, router } from '@inertiajs/vue3'
 import ToastContainer from '@/Components/ToastContainer.vue'
+import CommandPalette from '@/Components/CommandPalette.vue'
 
 export default {
   name: 'AppLayout',
-  components: { Head, Link, ToastContainer },
+  components: { Head, Link, ToastContainer, CommandPalette },
 
   data() {
     return {
       isMobileMenuOpen: false,
       isUserDropdownOpen: false,
+      isCommandPaletteOpen: false,
       searchQuery: '',
     }
   },
@@ -194,6 +196,7 @@ export default {
       মূল কন্টেন্টে যান
     </a>
 
+    <CommandPalette v-model="isCommandPaletteOpen" />
     <!-- Top Nav -->
     <nav class="bg-[#f8f5ee]/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -231,16 +234,21 @@ export default {
               আরএসএস
             </a> -->
 
-            <!-- Search -->
-            <form @submit.prevent="search" class="relative ml-2">
-              <input v-model="searchQuery" type="search" placeholder="পোস্ট খুঁজুন…" aria-label="খোঁজ"
-                class="w-48 pl-9 pr-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 placeholder:text-gray-400 font-sans" />
-              <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
-                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </div>
-            </form>
+            <!-- Quick Search Palette Trigger -->
+            <button
+              type="button"
+              @click="isCommandPaletteOpen = true"
+              class="ml-2 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm text-gray-500 hover:text-ink hover:border-zinc-900 transition-colors font-sans"
+              aria-label="দ্রুত অনুসন্ধান (Ctrl+K)"
+            >
+              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <span class="hidden lg:inline">খুঁজুন…</span>
+              <kbd class="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-stone-100 border border-stone-200 rounded text-gray-600">
+                Ctrl+K
+              </kbd>
+            </button>
 
             <!-- User -->
             <div v-if="user" class="relative user-dropdown ml-2">

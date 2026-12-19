@@ -113,7 +113,7 @@ function analyticsDocument() {
 
 test('persisted malicious analytics IDs cannot create executable scripts', () => {
   const dom = analyticsDocument()
-  const layout = component('Layouts/AppLayout.vue', { document: dom.document, router: {} })
+  const layout = component('Layouts/AppLayout.vue', { document: dom.document, router: {}, CommandPalette: {} })
   for (const value of ["123');globalThis.compromised=true;//", '<script>alert(1)</script>', 'not-an-id']) {
     layout.methods.injectAnalytics.call({ seo: { facebook_pixel_id: value, google_analytics_id: value, google_tag_manager_id: value } })
   }
@@ -122,7 +122,7 @@ test('persisted malicious analytics IDs cannot create executable scripts', () =>
 
 test('valid analytics IDs still generate syntactically valid tracking scripts', () => {
   const dom = analyticsDocument()
-  const layout = component('Layouts/AppLayout.vue', { document: dom.document, router: {} })
+  const layout = component('Layouts/AppLayout.vue', { document: dom.document, router: {}, CommandPalette: {} })
   layout.methods.injectAnalytics.call({ seo: { facebook_pixel_id: '123456789', google_analytics_id: 'G-ABC123', google_tag_manager_id: 'GTM-ABC123' } })
   const scripts = dom.elements.filter(element => element.tag === 'script')
   assert.equal(scripts.length, 4)

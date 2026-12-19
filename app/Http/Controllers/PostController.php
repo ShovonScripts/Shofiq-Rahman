@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\Category;
 use App\Models\Genre;
 use App\Models\Post;
+use App\Models\Series;
 use App\Support\CacheKeys;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 
@@ -305,6 +309,78 @@ class PostController extends Controller
             'posts' => $posts,
             'filters' => ['q' => $q, 'genre' => $genres],
             'allGenres' => $allGenres,
+        ]);
+    }
+
+    public function suggest(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) < 2) {
+            return response()->json([
+                'posts' => [],
+                'books' => [],
+                'series' => [],
+            ]);
+        }
+
+        $escaped = addcslashes($q, '\\%_');
+        $like = "%{$escaped}%";
+
+        $posts = Post::published()
+            ->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('excerpt', 'like', $like);
+            })
+            ->recent()
+            ->limit(5)
+            ->get(['id', 'title', 'slug', 'reading_time'])
+            ->map(fn (Post $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'slug' => $p->slug,
+                'url' => "/lekha/{$p->slug}",
+                'meta' => $p->reading_time ? "{$p->reading_time} মিনিট পাঠ" : null,
+            ])
+            ->values();
+
+        $books = Book::published()
+            ->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('subtitle', 'like', $like);
+            })
+            ->latest('published_at')
+            ->limit(5)
+            ->get(['id', 'title', 'slug', 'subtitle'])
+            ->map(fn (Book $b) => [
+                'id' => $b->id,
+                'title' => $b->title,
+                'slug' => $b->slug,
+                'url' => "/books/{$b->slug}",
+                'meta' => $b->subtitle ?: null,
+            ])
+            ->values();
+
+        $series = Series::published()
+            ->where(function ($sub) use ($like) {
+                $sub->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+            })
+            ->latest('id')
+            ->limit(5)
+            ->get(['id', 'title', 'slug'])
+            ->map(fn (Series $s) => [
+                'id' => $s->id,
+                'title' => $s->title,
+                'slug' => $s->slug,
+                'url' => "/series/{$s->slug}",
+                'meta' => 'ধারাবাহিক',
+            ])
+            ->values();
+
+        return response()->json([
+            'posts' => $posts,
+            'books' => $books,
+            'series' => $series,
         ]);
     }
 }
