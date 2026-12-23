@@ -16,7 +16,8 @@ class ShofiqRahmanBooksSeeder extends Seeder
 {
     public function run(): void
     {
-        $owner = User::where('role', 'admin')->orderBy('id')->first()
+        $owner = User::where('email', 'admin@example.com')->first()
+            ?? User::where('role', 'admin')->orderBy('id')->first()
             ?? User::orderBy('id')->first();
 
         if (! $owner) {

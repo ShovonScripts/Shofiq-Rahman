@@ -53,7 +53,7 @@ class PhotographyController extends Controller
                     'author' => $c->author->name ?? 'পাঠক',
                     'user_id' => $c->user_id,
                     'time' => $c->created_at->diffForHumans(),
-                ])->values(),
+                ])->values()->all(),
             ]);
 
         return Inertia::render('Photography/Index', [
