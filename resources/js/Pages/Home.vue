@@ -726,8 +726,18 @@ export default {
   position: relative;
   overflow: hidden;
   padding-block: 6px;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  margin-inline: -1.25rem;
+  padding-inline: 0.75rem;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 3%, black 97%, transparent 100%);
+}
+@media (min-width: 640px) {
+  .books-marquee-viewport {
+    margin-inline: -2rem;
+    padding-inline: 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  }
 }
 .books-marquee-track {
   display: flex;
@@ -742,12 +752,18 @@ export default {
 }
 .books-marquee-group {
   display: flex;
-  gap: 1.25rem;
-  padding-right: 1.25rem;
+  gap: 0.875rem;
+  padding-right: 0.875rem;
+}
+@media (min-width: 640px) {
+  .books-marquee-group {
+    gap: 1.25rem;
+    padding-right: 1.25rem;
+  }
 }
 .books-marquee-item {
-  flex: 0 0 180px;
-  width: 180px;
+  flex: 0 0 156px;
+  width: 156px;
 }
 @media (min-width: 640px) {
   .books-marquee-item {

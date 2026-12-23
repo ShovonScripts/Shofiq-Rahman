@@ -219,7 +219,7 @@ export default {
           <!-- Brand -->
           <div class="flex items-center shrink-0">
             <Link :href="route('home')" class="flex items-center gap-3 text-ink hover:opacity-90 focus-bangla rounded shrink-0">
-              <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-10 w-auto object-contain shrink-0" loading="lazy" />
+              <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-10 w-auto object-contain shrink-0 mix-blend-multiply" loading="lazy" />
               <div v-else class="leading-tight whitespace-nowrap">
                 <span class="text-xl font-bold heading-bangla">{{ brandName }}</span>
                 <span class="block text-xs text-muted -mt-0.5 font-sans">লেখক ও সাহিত্যিক</span>
@@ -453,7 +453,7 @@ export default {
       <div class="max-w-7xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col items-center gap-8">
           <Link :href="route('home')" class="flex flex-col items-center gap-2 text-ink hover:opacity-90 focus-bangla rounded">
-            <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-12 w-auto object-contain" loading="lazy" />
+            <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-12 w-auto object-contain mix-blend-multiply" loading="lazy" />
             <div v-else class="text-center">
               <span class="text-2xl font-bold heading-bangla">{{ brandName }}</span>
               <p class="text-sm text-muted mt-1 font-sans">লেখক ও সাহিত্যিক</p>

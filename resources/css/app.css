@@ -412,11 +412,10 @@
   /* Tailwind container default paddings kill-switched on mobile */
   .container { padding-left: 0 !important; padding-right: 0 !important; }
 
-  /* Markdown area flush to the edges */
+  /* Markdown area flush to parent container padding on mobile (do not strip px-* utilities!) */
   .prose {
-    margin-inline: 0 !important;
-    padding-inline: 0 !important;
-    max-width: 100% !important;
+    margin-inline: 0;
+    max-width: 100%;
   }
 
   /* Common outer wrappers */
