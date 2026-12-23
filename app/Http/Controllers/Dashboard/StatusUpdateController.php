@@ -46,7 +46,7 @@ class StatusUpdateController extends Controller
     {
         $data = $request->validate([
             'content' => ['nullable', 'string', 'max:5000', 'required_without:image'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096', 'required_without:content'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192', 'required_without:content'],
             'mood' => ['nullable', 'string', 'max:60'],
             'is_pinned' => ['nullable', 'boolean'],
             'status' => ['required', 'in:draft,published'],
@@ -57,7 +57,13 @@ class StatusUpdateController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('alapcharita', 'public');
+            $imagePath = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('image'),
+                'alapcharita',
+                maxWidth: 1600,
+                maxHeight: 1600,
+                quality: 82
+            );
         }
 
         StatusUpdate::create([
@@ -97,7 +103,7 @@ class StatusUpdateController extends Controller
 
         $data = $request->validate([
             'content' => ['nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
             'remove_image' => ['nullable', 'boolean'],
             'mood' => ['nullable', 'string', 'max:60'],
             'is_pinned' => ['nullable', 'boolean'],
@@ -118,7 +124,13 @@ class StatusUpdateController extends Controller
         $imagePath = $oldImage;
 
         if ($hasNewImage) {
-            $imagePath = $request->file('image')->store('alapcharita', 'public');
+            $imagePath = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('image'),
+                'alapcharita',
+                maxWidth: 1600,
+                maxHeight: 1600,
+                quality: 82
+            );
         } elseif ($removeImage) {
             $imagePath = null;
         }

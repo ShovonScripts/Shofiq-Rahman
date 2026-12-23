@@ -36,13 +36,14 @@ class AuthorProfileController extends Controller
         $newAvatar = null;
         $newCover = null;
 
-        // Store new files before removing old ones
+        // Store new files (auto-compressed WebP) before removing old ones
+        $optimizer = app(\App\Services\ImageOptimizationService::class);
         if ($request->hasFile('avatar')) {
-            $newAvatar = $request->file('avatar')->store('authors', 'public');
+            $newAvatar = $optimizer->store($request->file('avatar'), 'authors', maxWidth: 800, maxHeight: 800, quality: 82);
             $data['avatar_path'] = $newAvatar;
         }
         if ($request->hasFile('cover')) {
-            $newCover = $request->file('cover')->store('authors', 'public');
+            $newCover = $optimizer->store($request->file('cover'), 'authors', maxWidth: 1920, maxHeight: 1080, quality: 82);
             $data['cover_path'] = $newCover;
         }
 

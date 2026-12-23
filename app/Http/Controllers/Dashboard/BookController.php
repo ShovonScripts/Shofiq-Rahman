@@ -89,7 +89,7 @@ class BookController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'unique:books,slug'],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
             'remove_cover' => ['nullable', 'boolean'],
             'isbn' => ['nullable', 'string', 'max:32'],
             'language' => ['nullable', 'string', 'max:10'],
@@ -124,7 +124,13 @@ class BookController extends Controller
 
         $coverPath = null;
         if ($request->hasFile('cover')) {
-            $coverPath = $request->file('cover')->store('books/covers', 'public');
+            $coverPath = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('cover'),
+                'books/covers',
+                maxWidth: 1000,
+                maxHeight: 1400,
+                quality: 84
+            );
         }
 
         try {
@@ -248,7 +254,7 @@ class BookController extends Controller
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('books', 'slug')->ignore($book->id)],
             'subtitle' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
             'remove_cover' => ['nullable', 'boolean'],
             'isbn' => ['nullable', 'string', 'max:32'],
             'language' => ['nullable', 'string', 'max:10'],
@@ -273,7 +279,13 @@ class BookController extends Controller
         $oldCover = $book->cover;
         $coverPath = $oldCover;
         if ($request->hasFile('cover')) {
-            $coverPath = $request->file('cover')->store('books/covers', 'public');
+            $coverPath = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('cover'),
+                'books/covers',
+                maxWidth: 1000,
+                maxHeight: 1400,
+                quality: 84
+            );
         } elseif ($request->boolean('remove_cover')) {
             $coverPath = null;
         }

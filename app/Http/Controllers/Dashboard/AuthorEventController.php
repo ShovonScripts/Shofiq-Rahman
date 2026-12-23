@@ -36,7 +36,13 @@ class AuthorEventController extends Controller
         $data = $request->validated();
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('author-events', 'public');
+            $data['image_path'] = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('image'),
+                'author-events',
+                maxWidth: 1600,
+                maxHeight: 1600,
+                quality: 82
+            );
         }
 
         $profile->events()->create($data);
@@ -63,7 +69,13 @@ class AuthorEventController extends Controller
         $newImage = null;
 
         if ($request->hasFile('image')) {
-            $newImage = $request->file('image')->store('author-events', 'public');
+            $newImage = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('image'),
+                'author-events',
+                maxWidth: 1600,
+                maxHeight: 1600,
+                quality: 82
+            );
             $data['image_path'] = $newImage;
         }
 

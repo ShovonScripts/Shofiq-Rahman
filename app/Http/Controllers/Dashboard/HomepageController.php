@@ -52,10 +52,16 @@ class HomepageController extends Controller
         $data = $request->validate([
             'title' => ['nullable', 'string', 'max:160'],
             'link' => ['nullable', 'url', 'max:255'],
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:3072'], // ~3MB
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'], // auto-compressed
         ]);
 
-        $path = $request->file('image')->store('home/banners', 'public');
+        $path = app(\App\Services\ImageOptimizationService::class)->store(
+            $request->file('image'),
+            'home/banners',
+            maxWidth: 1920,
+            maxHeight: 1080,
+            quality: 82
+        );
 
         $maxSort = (int) HomeBanner::max('sort_order');
 
@@ -95,7 +101,7 @@ class HomepageController extends Controller
             'title' => ['sometimes', 'nullable', 'string', 'max:160'],
             'link' => ['sometimes', 'nullable', 'url', 'max:255'],
             'is_active' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:3072'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
         ]);
 
         $oldImage = $banner->image;
@@ -103,7 +109,13 @@ class HomepageController extends Controller
 
         // Handle new image before deleting the old one
         if ($request->hasFile('image')) {
-            $newImage = $request->file('image')->store('home/banners', 'public');
+            $newImage = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('image'),
+                'home/banners',
+                maxWidth: 1920,
+                maxHeight: 1080,
+                quality: 82
+            );
             $data['image'] = $newImage;
         } else {
             unset($data['image']);
@@ -175,7 +187,7 @@ class HomepageController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'bio' => ['nullable', 'string'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:3072'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
         ]);
 
         // Handle photo upload
@@ -187,7 +199,13 @@ class HomepageController extends Controller
                 Storage::disk('public')->delete($oldPhoto);
             }
 
-            $path = $request->file('photo')->store('home/author', 'public');
+            $path = app(\App\Services\ImageOptimizationService::class)->store(
+                $request->file('photo'),
+                'home/author',
+                maxWidth: 800,
+                maxHeight: 800,
+                quality: 82
+            );
             Setting::set('home_author_photo', $path);
         }
 

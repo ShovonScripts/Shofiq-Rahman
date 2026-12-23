@@ -100,7 +100,7 @@ class PostController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
             'remove_cover' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
@@ -147,7 +147,13 @@ class PostController extends Controller
             $excerpt = mb_substr($plain, 0, 160) ?: null;
 
             if ($request->hasFile('cover')) {
-                $coverPath = $request->file('cover')->store('covers', 'public');
+                $coverPath = app(\App\Services\ImageOptimizationService::class)->store(
+                    $request->file('cover'),
+                    'covers',
+                    maxWidth: 1600,
+                    maxHeight: 1600,
+                    quality: 82
+                );
             }
 
             $meta = array_filter([
@@ -256,7 +262,7 @@ class PostController extends Controller
             'body' => ['required', 'string'],
             'status' => ['required', 'in:draft,published,scheduled'],
             'published_at' => ['required_if:status,scheduled', 'nullable', 'date'],
-            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:2048'],
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'max:8192'],
             'remove_cover' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
@@ -303,7 +309,13 @@ class PostController extends Controller
             }
 
             if ($request->hasFile('cover')) {
-                $newCover = $request->file('cover')->store('covers', 'public');
+                $newCover = app(\App\Services\ImageOptimizationService::class)->store(
+                    $request->file('cover'),
+                    'covers',
+                    maxWidth: 1600,
+                    maxHeight: 1600,
+                    quality: 82
+                );
             } elseif ($request->boolean('remove_cover')) {
                 $newCover = null;
             }
