@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuthorProfile;
+use App\Models\StatusUpdate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class AlapcharitaController extends Controller
+{
+    public function index(): Response
+    {
+        $profile = AuthorProfile::query()
+            ->where('is_active', true)
+            ->first(['name', 'pen_name', 'location', 'avatar_path', 'social_links']);
+
+        $updates = StatusUpdate::query()
+            ->published()
+            ->feedOrder()
+            ->with('author:id,name')
+            ->paginate(12)
+            ->withQueryString()
+            ->through(fn (StatusUpdate $item) => [
+                'id' => $item->id,
+                'content' => $item->content,
+                'image_url' => $item->image_url,
+                'mood' => $item->mood,
+                'is_pinned' => (bool) $item->is_pinned,
+                'published_at' => optional($item->published_at)->toIso8601String(),
+                'published_human' => optional($item->published_at)->diffForHumans(),
+                'published_date' => optional($item->published_at)->format('d M Y, h:i A'),
+                'author_name' => $item->author?->name ?? ($profile?->pen_name ?: 'সফিক রহমান'),
+            ]);
+
+        return Inertia::render('Alapcharita/Index', [
+            'updates' => $updates,
+            'author' => $profile ? [
+                'name' => $profile->pen_name ?: $profile->name,
+                'real_name' => $profile->name,
+                'location' => $profile->location,
+                'avatar_url' => $profile->avatar_url,
+                'facebook_url' => $profile->social_links['facebook'] ?? null,
+            ] : [
+                'name' => 'সফিক রহমান',
+                'real_name' => null,
+                'location' => 'Dhaka, Bangladesh',
+                'avatar_url' => null,
+                'facebook_url' => null,
+            ],
+        ]);
+    }
+}

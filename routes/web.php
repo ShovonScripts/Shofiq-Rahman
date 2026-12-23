@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AlapcharitaController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookLinkController as PublicBookLinkController;
 use App\Http\Controllers\BookmarkController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Dashboard\PostController as DashboardPostController;
 use App\Http\Controllers\Dashboard\SeoController;
 use App\Http\Controllers\Dashboard\SeriesController as DashboardSeriesController;
 use App\Http\Controllers\Dashboard\SettingController;
+use App\Http\Controllers\Dashboard\StatusUpdateController as DashboardStatusUpdateController;
 use App\Http\Controllers\Dashboard\UserController as AdminUserController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
@@ -88,6 +90,9 @@ Route::post('/contact', [ContactController::class, 'store'])
 Route::get('/series', [SeriesController::class, 'index'])->name('series.index');
 Route::get('/series/{slug}', [SeriesController::class, 'show'])->name('series.show');
 
+// Alapcharita (Author Facebook-style Feed)
+Route::get('/alapcharita', [AlapcharitaController::class, 'index'])->name('alapcharita.index');
+
 // Feeds
 Route::get('/feed', [FeedController::class, 'index'])->name('rss');
 Route::get('/rss.xsl', function () {
@@ -138,6 +143,7 @@ Route::get('/sitemap.xml', function () {
         $add("{$site}/about", $nowIso, 'monthly', '0.3');
         $add("{$site}/contact", $nowIso, 'monthly', '0.3');
         $add("{$site}/blog", $nowIso, 'daily', '0.8');
+        $add("{$site}/alapcharita", $nowIso, 'daily', '0.8');
         $add("{$site}/series", $nowIso, 'weekly', '0.7');
         $add("{$site}/books", $nowIso, 'weekly', '0.7');
         $add("{$site}/categories", $nowIso, 'weekly', '0.6');
@@ -329,6 +335,17 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
         Route::resource('series', DashboardSeriesController::class)
             ->except(['show'])
             ->parameters(['series' => 'series']);
+
+        // Alapcharita (Author Facebook-style status feed)
+        Route::prefix('alapcharita')->name('alapcharita.')->group(function () {
+            Route::get('/', [DashboardStatusUpdateController::class, 'index'])->name('index');
+            Route::post('/', [DashboardStatusUpdateController::class, 'store'])->name('store');
+            Route::get('/{statusUpdate}/edit', [DashboardStatusUpdateController::class, 'edit'])->name('edit')->whereNumber('statusUpdate');
+            Route::put('/{statusUpdate}', [DashboardStatusUpdateController::class, 'update'])->name('update')->whereNumber('statusUpdate');
+            Route::patch('/{statusUpdate}/pin', [DashboardStatusUpdateController::class, 'togglePin'])->name('pin')->whereNumber('statusUpdate');
+            Route::patch('/{statusUpdate}/toggle', [DashboardStatusUpdateController::class, 'toggleStatus'])->name('toggle')->whereNumber('statusUpdate');
+            Route::delete('/{statusUpdate}', [DashboardStatusUpdateController::class, 'destroy'])->name('destroy')->whereNumber('statusUpdate');
+        });
 
         /*
         |--------------------------------------------------------------------------
