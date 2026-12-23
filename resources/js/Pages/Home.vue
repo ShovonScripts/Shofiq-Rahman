@@ -26,6 +26,12 @@ export default {
     return {
       currentSlide: 0,
       autoPlay: null,
+      isPaused: false,
+      isHovered: false,
+      slideDuration: 5500,
+      progressKey: 0,
+      touchStartX: 0,
+      touchDeltaX: 0,
       currentTickerIndex: 0,
       tickerInterval: null
     }
@@ -59,19 +65,69 @@ export default {
     nextSlide() {
       if (!this.banners || this.banners.length === 0) return
       this.currentSlide = (this.currentSlide + 1) % this.banners.length
+      this.progressKey++
+      this.restartAutoPlay()
     },
     prevSlide() {
       if (!this.banners || this.banners.length === 0) return
       this.currentSlide = (this.currentSlide - 1 + this.banners.length) % this.banners.length
+      this.progressKey++
+      this.restartAutoPlay()
     },
     goToSlide(index) {
+      if (index === this.currentSlide) return
       this.currentSlide = index
+      this.progressKey++
+      this.restartAutoPlay()
+    },
+    togglePause() {
+      this.isPaused = !this.isPaused
+      if (this.isPaused) {
+        this.stopAutoPlay()
+      } else {
+        this.progressKey++
+        this.startAutoPlay()
+      }
+    },
+    onSliderEnter() {
+      this.isHovered = true
+      this.stopAutoPlay()
+    },
+    onSliderLeave() {
+      this.isHovered = false
+      if (!this.isPaused) {
+        this.progressKey++
+        this.startAutoPlay()
+      }
+    },
+    onTouchStart(e) {
+      this.touchStartX = e.touches?.[0]?.clientX ?? 0
+      this.touchDeltaX = 0
+    },
+    onTouchMove(e) {
+      if (!this.touchStartX) return
+      this.touchDeltaX = (e.touches?.[0]?.clientX ?? 0) - this.touchStartX
+    },
+    onTouchEnd() {
+      if (Math.abs(this.touchDeltaX) > 45) {
+        if (this.touchDeltaX < 0) this.nextSlide()
+        else this.prevSlide()
+      }
+      this.touchStartX = 0
+      this.touchDeltaX = 0
     },
     startAutoPlay() {
-      if (this.banners && this.banners.length > 1) {
+      this.stopAutoPlay()
+      if (!this.isPaused && !this.isHovered && this.banners && this.banners.length > 1) {
         this.autoPlay = setInterval(() => {
-          this.nextSlide()
-        }, 5000)
+          this.currentSlide = (this.currentSlide + 1) % this.banners.length
+          this.progressKey++
+        }, this.slideDuration)
+      }
+    },
+    restartAutoPlay() {
+      if (!this.isPaused && !this.isHovered) {
+        this.startAutoPlay()
       }
     },
     stopAutoPlay() {
@@ -117,43 +173,55 @@ export default {
     </Head>
 
     <!-- =========================
-         Hero Carousel (True Full-Bleed)
+         Hero Carousel (Interactive & Accessible)
          ========================= -->
     <section
       v-if="banners && banners.length > 0"
-      class="full-bleed bg-gray-50 border-b border-gray-200"
+      class="full-bleed mb-2"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="প্রধান স্লাইডার"
+      tabindex="0"
+      @mouseenter="onSliderEnter"
+      @mouseleave="onSliderLeave"
+      @keydown.left.prevent="prevSlide"
+      @keydown.right.prevent="nextSlide"
+      @touchstart.passive="onTouchStart"
+      @touchmove.passive="onTouchMove"
+      @touchend="onTouchEnd"
     >
-      <div class="relative overflow-hidden shadow md:shadow-lg">
-        <div class="relative banner-aspect overflow-hidden rounded-none md:rounded-2xl">
+      <div class="group relative overflow-hidden rounded-xl md:rounded-2xl shadow-md md:shadow-lg border border-stone-200/80 bg-zinc-900">
+        <!-- Slides -->
+        <div class="relative banner-aspect overflow-hidden">
           <div
             v-for="(banner, index) in banners"
             :key="banner.id"
-            class="absolute inset-0 w-full h-full transition-opacity duration-500 ease-in-out"
-            :class="{
-              'opacity-100 z-10': currentSlide === index,
-              'opacity-0 z-0': currentSlide !== index
-            }"
+            class="absolute inset-0 w-full h-full transition-all duration-700 ease-out"
+            :class="currentSlide === index ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'"
           >
             <component
               :is="banner.link ? 'a' : 'div'"
               :href="banner.link || undefined"
-              class="block w-full h-full"
-              @mouseenter="stopAutoPlay"
-              @mouseleave="startAutoPlay"
+              class="block w-full h-full relative"
             >
               <img
                 :src="banner.image_url"
-                :alt="banner.title || 'Banner'"
-                class="w-full h-full object-cover object-center"
+                :alt="banner.title || `স্লাইড ${index + 1}`"
+                class="w-full h-full object-cover object-center transition-transform duration-[5500ms] ease-out"
+                :class="currentSlide === index && !isPaused && !isHovered ? 'scale-[1.03]' : 'scale-100'"
                 loading="eager"
                 fetchpriority="high"
                 decoding="async"
               />
+              <!-- Subtle bottom gradient for legibility -->
+              <div
+                class="absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/65 via-black/25 to-transparent pointer-events-none"
+              />
               <div
                 v-if="banner.title"
-                class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 sm:p-6"
+                class="absolute bottom-8 sm:bottom-10 left-4 sm:left-8 right-16 z-10 pointer-events-none"
               >
-                <h2 class="text-lg sm:text-2xl font-bold text-white heading-bangla">
+                <h2 class="text-lg sm:text-2xl md:text-3xl font-bold text-white heading-bangla drop-shadow">
                   {{ banner.title }}
                 </h2>
               </div>
@@ -161,53 +229,84 @@ export default {
           </div>
         </div>
 
-        <!-- Arrows -->
-        <button
-          v-if="banners.length > 1"
-          @click="prevSlide"
-          @mouseenter="stopAutoPlay"
-          @mouseleave="startAutoPlay"
-          class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/50 text-white rounded-full p-1.5 sm:p-2 transition-all focus-bangla"
-          aria-label="Previous slide"
-        >
-          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <button
-          v-if="banners.length > 1"
-          @click="nextSlide"
-          @mouseenter="stopAutoPlay"
-          @mouseleave="startAutoPlay"
-          class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-black/35 hover:bg-black/50 text-white rounded-full p-1.5 sm:p-2 transition-all focus-bangla"
-          aria-label="Next slide"
-        >
-          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
-        <!-- Dots -->
+        <!-- Top-Right Slide Counter + Pause/Play -->
         <div
           v-if="banners.length > 1"
-          class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1"
+          class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5"
+        >
+          <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] sm:text-xs font-medium tracking-wide border border-white/15">
+            {{ currentSlide + 1 }} / {{ banners.length }}
+          </span>
+          <button
+            type="button"
+            @click.stop="togglePause"
+            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md text-white grid place-items-center transition-colors border border-white/15 focus-bangla"
+            :aria-label="isPaused ? 'স্লাইডার চালু করুন' : 'স্লাইডার থামান'"
+            :title="isPaused ? 'চালু করুন' : 'থামান'"
+          >
+            <svg v-if="!isPaused" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+            </svg>
+            <svg v-else class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Previous Button (z-20 so always clickable!) -->
+        <button
+          v-if="banners.length > 1"
+          type="button"
+          @click.stop="prevSlide"
+          class="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-md text-white grid place-items-center border border-white/20 shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 focus-bangla"
+          aria-label="আগের ছবি দেখুন"
+        >
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <!-- Next Button (z-20 so always clickable!) -->
+        <button
+          v-if="banners.length > 1"
+          type="button"
+          @click.stop="nextSlide"
+          class="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-md text-white grid place-items-center border border-white/20 shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 focus-bangla"
+          aria-label="পরের ছবি দেখুন"
+        >
+          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <!-- Pill Dots Indicator (z-20 so always clickable!) -->
+        <div
+          v-if="banners.length > 1"
+          class="absolute bottom-3.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/35 backdrop-blur-sm border border-white/15"
         >
           <button
             v-for="(banner, index) in banners"
             :key="banner.id"
             type="button"
-            @click="goToSlide(index)"
-            @mouseenter="stopAutoPlay"
-            @mouseleave="startAutoPlay"
-            class="w-8 h-8 flex items-center justify-center rounded-full transition-all focus-bangla"
+            @click.stop="goToSlide(index)"
+            class="h-2 rounded-full transition-all duration-300 focus-bangla"
+            :class="currentSlide === index ? 'w-7 bg-white shadow-sm' : 'w-2 bg-white/55 hover:bg-white/85'"
             :aria-label="`স্লাইড ${index + 1}-এ যান`"
-          >
-            <span
-              class="w-2.5 h-2.5 rounded-full transition-all"
-              :class="currentSlide === index ? 'bg-white scale-110' : 'bg-white/50 hover:bg-white/75'"
-            />
-          </button>
+            :aria-current="currentSlide === index ? 'true' : undefined"
+          />
+        </div>
+
+        <!-- Animated Auto-Play Progress Bar -->
+        <div
+          v-if="banners.length > 1"
+          class="absolute inset-x-0 bottom-0 h-1 bg-white/20 z-20 pointer-events-none"
+        >
+          <div
+            :key="`${progressKey}-${isPaused}-${isHovered}`"
+            class="h-full bg-white"
+            :class="!isPaused && !isHovered ? 'slider-progress-run' : 'w-0'"
+            :style="!isPaused && !isHovered ? { animationDuration: `${slideDuration}ms` } : {}"
+          />
         </div>
       </div>
     </section>
@@ -461,4 +560,15 @@ export default {
 
 /* Images */
 .banner-aspect img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Auto-play progress bar */
+@keyframes sliderProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.slider-progress-run {
+  animation-name: sliderProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
 </style>
