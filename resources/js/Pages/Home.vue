@@ -316,17 +316,15 @@ export default {
          ========================= -->
     <section
       v-if="tickerItems.length > 0"
-      class="bg-gradient-to-r from-zinc-900 to-black text-white"
+      class="mt-4 rounded-xl bg-zinc-900 text-white border border-zinc-800 shadow-sm overflow-hidden"
       @mouseenter="stopTicker"
       @mouseleave="startTicker"
     >
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="flex items-center py-2.5 sm:py-3">
-          <div class="flex items-center gap-2 shrink-0 mr-3 sm:mr-6 bg-red-600 px-2.5 py-1 rounded">
-            <svg class="w-4 h-4 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
-            </svg>
-            <span class="text-xs sm:text-sm font-bold uppercase tracking-wide font-sans">বিষয়সমূহ</span>
+      <div class="px-3 sm:px-5">
+        <div class="flex items-center py-2.5 sm:py-3 gap-3">
+          <div class="flex items-center gap-1.5 shrink-0 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-[11px] sm:text-xs font-semibold tracking-wide font-sans text-stone-100">বিষয়সমূহ</span>
           </div>
 
           <div class="flex-1 overflow-hidden">
@@ -335,32 +333,29 @@ export default {
                 <Link
                   v-if="currentTickerItem"
                   :href="currentTickerItem.url"
-                  class="inline-flex items-center gap-2 sm:gap-3 hover:text-yellow-200 transition-colors duration-300 focus-bangla rounded"
+                  class="inline-flex items-center gap-2 sm:gap-2.5 hover:text-stone-200 transition-colors duration-200 focus-bangla rounded"
                 >
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold border border-white/30 font-sans"
-                    :class="currentTickerItem.type === 'genre'
-                      ? 'bg-purple-500/20 text-purple-200'
-                      : 'bg-emerald-500/20 text-emerald-200'"
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border border-white/20 bg-white/10 text-stone-200 font-sans"
                   >
                     {{ currentTickerItem.type === 'genre' ? 'ধরন' : 'বিভাগ' }}
                   </span>
-                  <span class="text-base sm:text-lg font-medium tracking-wide font-sans">{{ currentTickerItem.name }}</span>
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 ml-1 sm:ml-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clip-rule="evenodd"/>
+                  <span class="text-sm sm:text-base font-medium tracking-wide font-sans">{{ currentTickerItem.name }}</span>
+                  <svg class="w-3.5 h-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                   </svg>
                 </Link>
               </div>
             </transition>
           </div>
 
-          <div class="hidden sm:flex items-center gap-2 ml-4">
+          <div class="hidden sm:flex items-center gap-2 ml-2 shrink-0">
             <button
               @click="nextTickerItem"
-              class="p-1 rounded-full hover:bg-white/20 transition-colors duration-200 focus-bangla"
-              aria-label="Next item"
+              class="p-1 rounded-full hover:bg-white/15 text-stone-300 hover:text-white transition-colors duration-200 focus-bangla"
+              aria-label="পরবর্তী বিষয়"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
               </svg>
             </button>
@@ -368,8 +363,8 @@ export default {
               <div
                 v-for="(item, index) in tickerItems"
                 :key="item.id"
-                class="w-2 h-2 rounded-full transition-all duration-300"
-                :class="currentTickerIndex === index ? 'bg-yellow-400' : 'bg-white/40'"
+                class="h-1.5 rounded-full transition-all duration-300"
+                :class="currentTickerIndex === index ? 'w-4 bg-white' : 'w-1.5 bg-white/30'"
               />
             </div>
           </div>
@@ -378,12 +373,15 @@ export default {
     </section>
 
     <!-- Latest Blog Posts -->
-    <section class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-5 sm:mb-8 px-3 sm:px-0">
-        <h2 class="heading-bangla text-xl sm:text-2xl">সর্বশেষ রচনা</h2>
+    <section class="py-10 sm:py-14">
+      <div class="flex items-end justify-between gap-4 mb-6 sm:mb-8 pb-3 border-b border-stone-200/80">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">সাম্প্রতিক</p>
+          <h2 class="heading-bangla text-2xl sm:text-3xl">সর্বশেষ রচনা</h2>
+        </div>
         <Link
           href="/blog"
-          class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded px-3 sm:px-0"
+          class="inline-flex items-center text-sm text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded shrink-0"
         >
           সব রচনা দেখুন
           <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -392,97 +390,103 @@ export default {
         </Link>
       </div>
 
-      <div v-if="latest_posts?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 px-0">
+      <div v-if="latest_posts?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         <PostCard
           v-for="post in latest_posts"
           :key="post.id"
           :post="post"
         />
       </div>
-      <div v-else class="text-center py-10 px-3">
-        <p class="text-gray-500 text-sm">এখনও কোনো পোস্ট প্রকাশিত হয়নি।</p>
+      <div v-else class="text-center py-12 rounded-2xl border border-dashed border-stone-300 bg-white/60">
+        <p class="text-muted text-sm font-sans">এখনও কোনো পোস্ট প্রকাশিত হয়নি।</p>
       </div>
     </section>
 
     <!-- Latest Books -->
-    <section class="bg-gray-50 border-t border-b border-gray-200 py-8 sm:py-12">
-      <div class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-5 sm:mb-8 px-3 sm:px-0">
-          <h2 class="heading-bangla text-xl sm:text-2xl">প্রকাশিত বইসমূহ</h2>
-          <Link
-            href="/books"
-            class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded"
-          >
-            সব বই দেখুন
-            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
+    <section class="rounded-2xl bg-white/80 border border-stone-200/80 shadow-sm p-5 sm:p-8 my-2">
+      <div class="flex items-end justify-between gap-4 mb-6 sm:mb-8 pb-3 border-b border-stone-200/80">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">গ্রন্থাবলি</p>
+          <h2 class="heading-bangla text-2xl sm:text-3xl">প্রকাশিত বইসমূহ</h2>
         </div>
+        <Link
+          href="/books"
+          class="inline-flex items-center text-sm text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded shrink-0"
+        >
+          সব বই দেখুন
+          <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </Link>
+      </div>
 
-        <div v-if="latest_books?.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5 px-0">
-          <BookCard
-            v-for="book in latest_books"
-            :key="book.id"
-            :book="book"
-          />
-        </div>
-        <div v-else class="text-center py-10 px-3">
-          <p class="text-gray-500 text-sm">এখনও কোনো বই প্রকাশিত হয়নি।</p>
-        </div>
+      <div v-if="latest_books?.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+        <BookCard
+          v-for="book in latest_books"
+          :key="book.id"
+          :book="book"
+        />
+      </div>
+      <div v-else class="text-center py-10">
+        <p class="text-muted text-sm font-sans">এখনও কোনো বই প্রকাশিত হয়নি।</p>
       </div>
     </section>
 
     <!-- Author Section -->
     <section
       v-if="authorDetails && authorDetails.name"
-      class="w-full py-8 sm:py-12 bg-white"
+      class="py-10 sm:py-14"
     >
-      <div class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-6 items-start px-0">
+      <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-0 items-stretch">
           <!-- Author Image -->
-          <div class="lg:col-span-1">
-            <div class="overflow-hidden bg-white rounded-none sm:rounded-lg border-0 sm:border sm:border-gray-100 shadow-none sm:shadow-sm">
-              <img
-                v-if="authorDetails?.photo"
-                :src="authorDetails.photo"
-                :alt="authorDetails.name"
-                class="w-full aspect-square object-cover"
-                loading="lazy"
-              >
-              <div
-                v-else
-                class="w-full aspect-square bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center"
-              >
-                <div class="text-center p-6">
-                  <div
-                    class="w-16 h-16 sm:w-20 sm:h-20 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
-                  >
-                    {{ authorDetails.name.charAt(0) }}
-                  </div>
-                  <h3 class="text-base sm:text-lg font-bold text-ink heading-bangla">
-                    {{ authorDetails.name }}
-                  </h3>
+          <div class="lg:col-span-1 bg-stone-100">
+            <img
+              v-if="authorDetails?.photo"
+              :src="authorDetails.photo"
+              :alt="authorDetails.name"
+              class="w-full h-full max-h-[340px] lg:max-h-none object-cover object-top"
+              loading="lazy"
+            >
+            <div
+              v-else
+              class="w-full aspect-square bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center"
+            >
+              <div class="text-center p-6">
+                <div
+                  class="w-16 h-16 sm:w-20 sm:h-20 bg-zinc-900 rounded-full flex items-center justify-center text-white text-xl sm:text-2xl font-bold mx-auto mb-3"
+                >
+                  {{ authorDetails.name.charAt(0) }}
                 </div>
+                <h3 class="text-base sm:text-lg font-bold text-ink heading-bangla">
+                  {{ authorDetails.name }}
+                </h3>
               </div>
             </div>
           </div>
 
           <!-- Author Bio -->
-          <div class="lg:col-span-3">
-            <div class="bg-white rounded-none sm:rounded-lg border-0 sm:border sm:border-gray-100 shadow-none sm:shadow-sm">
-              <header class="px-3 py-3 sm:px-6 sm:py-4 border-b border-gray-100">
-                <h2 class="heading-bangla text-xl sm:text-2xl">
+          <div class="lg:col-span-3 flex flex-col">
+            <header class="px-5 sm:px-8 pt-6 pb-4 border-b border-stone-100 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">লেখক পরিচিতি</p>
+                <h2 class="heading-bangla text-2xl sm:text-3xl">
                   {{ authorDetails.name }}
                 </h2>
-              </header>
+              </div>
+              <Link
+                href="/about"
+                class="text-sm font-medium text-zinc-900 hover:underline font-sans inline-flex items-center gap-1"
+              >
+                বিস্তারিত পড়ুন →
+              </Link>
+            </header>
 
-              <article
-                v-if="bioHtml"
-                class="prose max-w-none text-ink leading-relaxed-bangla px-3 sm:px-6 py-3 sm:py-4"
-                v-html="bioHtml"
-              />
-            </div>
+            <article
+              v-if="bioHtml"
+              class="prose max-w-none text-ink leading-relaxed-bangla px-5 sm:px-8 py-5 sm:py-6"
+              v-html="bioHtml"
+            />
           </div>
         </div>
       </div>
@@ -501,15 +505,16 @@ export default {
     />
 
     <!-- CTA -->
-    <section class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
-        <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
-          <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">আরও সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
-          <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">বই, ব্লগ এবং লেখা পড়ুন</p>
-          <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center px-3 sm:px-0">
+    <section class="py-10 sm:py-12">
+      <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
+        <div class="px-5 sm:px-10 py-8 sm:py-10 text-center">
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-2">সাহিত্য ভুবন</p>
+          <h3 class="heading-bangla text-2xl sm:text-3xl mb-3">আরও সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
+          <p class="text-muted mb-6 font-sans text-sm sm:text-base max-w-xl mx-auto">প্রকাশিত বই, সাম্প্রতিক প্রবন্ধ, গল্প ও লেখকের জীবনকথা একসাথে পড়ুন।</p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/books" class="btn-bangla btn-bangla-primary">বই দেখুন</Link>
             <Link href="/blog" class="btn-bangla btn-bangla-secondary">ব্লগ পড়ুন</Link>
-            <Link href="/about" class="btn-bangla btn-bangla-ghost">লেখক সম্পর্কে</Link>
+            <Link href="/about" class="btn-bangla bg-white border border-stone-300 text-ink hover:bg-stone-50">লেখক সম্পর্কে</Link>
           </div>
         </div>
       </div>

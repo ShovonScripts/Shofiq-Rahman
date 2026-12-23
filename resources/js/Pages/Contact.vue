@@ -22,7 +22,7 @@ const onSubmit = () => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-transparent">
+  <div>
     <Head>
       <title>যোগাযোগ</title>
       <meta
@@ -31,29 +31,29 @@ const onSubmit = () => {
       />
     </Head>
 
-    <!-- Outer container: edge-to-edge on mobile -->
-    <div class="max-w-4xl mx-auto px-0 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="max-w-3xl mx-auto py-4 sm:py-6">
       <!-- Header -->
-      <div class="px-3 sm:px-0 text-center mb-8 sm:mb-12">
+      <div class="text-center mb-8 sm:mb-10">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-2">যোগাযোগ</p>
         <h1 class="heading-bangla text-3xl md:text-4xl font-bold text-ink mb-3">
           যোগাযোগ করুন
         </h1>
-        <p class="text-lg text-muted max-w-2xl mx-auto leading-relaxed-bangla font-sans">
+        <p class="text-sm sm:text-base text-muted max-w-xl mx-auto leading-relaxed-bangla font-sans">
           আপনার মূল্যবান মতামত, প্রশ্ন অথবা যে কোনো বার্তা আমাদের কাছে পৌঁছে দিন। আমরা যত দ্রুত সম্ভব আপনার সাথে যোগাযোগ করব।
         </p>
       </div>
 
       <!-- Contact Form Card -->
-      <section class="px-3 sm:px-0">
-        <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-          <div class="px-3 sm:px-8 py-6 sm:py-8">
+      <section>
+        <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-8 py-6 sm:py-8">
             <h2 class="heading-bangla text-xl font-bold text-ink mb-6">
               বার্তা পাঠান
             </h2>
 
-            <form @submit.prevent="onSubmit" class="space-y-6" novalidate>
+            <form @submit.prevent="onSubmit" class="space-y-5" novalidate>
               <!-- Name & Email -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label for="name" class="block text-sm font-medium text-ink mb-2">
                     আপনার নাম <span class="text-red-600">*</span>
@@ -65,10 +65,10 @@ const onSubmit = () => {
                     required
                     :disabled="form.processing"
                     :aria-invalid="!!form.errors.name"
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition-all font-sans"
+                    class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-all font-sans text-sm"
                     placeholder="আপনার পুরো নাম লিখুন"
                   />
-                  <p v-if="form.errors.name" class="text-red-600 text-sm mt-2 font-sans">
+                  <p v-if="form.errors.name" class="text-red-600 text-xs mt-1.5 font-sans">
                     {{ form.errors.name }}
                   </p>
                 </div>
@@ -85,10 +85,10 @@ const onSubmit = () => {
                     autocomplete="email"
                     :disabled="form.processing"
                     :aria-invalid="!!form.errors.email"
-                    class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition-all font-sans"
+                    class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-all font-sans text-sm"
                     placeholder="you@example.com"
                   />
-                  <p v-if="form.errors.email" class="text-red-600 text-sm mt-2 font-sans">
+                  <p v-if="form.errors.email" class="text-red-600 text-xs mt-1.5 font-sans">
                     {{ form.errors.email }}
                   </p>
                 </div>
@@ -97,7 +97,7 @@ const onSubmit = () => {
               <!-- Subject -->
               <div>
                 <label for="subject" class="block text-sm font-medium text-ink mb-2">
-                  বিষয় <span class="text-muted text-sm font-normal">(ঐচ্ছিক)</span>
+                  বিষয় <span class="text-muted text-xs font-normal">(ঐচ্ছিক)</span>
                 </label>
                 <input
                   id="subject"
@@ -105,10 +105,10 @@ const onSubmit = () => {
                   v-model="form.subject"
                   :disabled="form.processing"
                   :aria-invalid="!!form.errors.subject"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition-all font-sans"
+                  class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-all font-sans text-sm"
                   placeholder="বার্তার বিষয় লিখুন"
                 />
-                <p v-if="form.errors.subject" class="text-red-600 text-sm mt-2 font-sans">
+                <p v-if="form.errors.subject" class="text-red-600 text-xs mt-1.5 font-sans">
                   {{ form.errors.subject }}
                 </p>
               </div>
@@ -125,10 +125,10 @@ const onSubmit = () => {
                   required
                   :disabled="form.processing"
                   :aria-invalid="!!form.errors.message"
-                  class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary-600 focus:border-primary-600 transition-all resize-none font-sans"
+                  class="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-all resize-y font-sans text-sm"
                   placeholder="আপনার মূল্যবান বার্তা এখানে লিখুন…"
                 ></textarea>
-                <p v-if="form.errors.message" class="text-red-600 text-sm mt-2 font-sans">
+                <p v-if="form.errors.message" class="text-red-600 text-xs mt-1.5 font-sans">
                   {{ form.errors.message }}
                 </p>
               </div>

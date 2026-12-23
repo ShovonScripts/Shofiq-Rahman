@@ -27,7 +27,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen bg-transparent">
+  <div>
     <!-- SEO -->
     <Head>
       <title>{{ metaTitle }}</title>
@@ -37,29 +37,29 @@ export default {
       <link v-if="posts?.next_page_url" rel="next" :href="posts.next_page_url" />
     </Head>
 
-    <!-- Outer container: edge-to-edge on mobile, boxed from sm+ -->
-    <div class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8">
+    <div class="space-y-8">
       <!-- Header -->
-      <header class="px-3 sm:px-0 mb-8">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <header class="pb-5 border-b border-stone-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h1 class="heading-bangla heading-bangla-1 mb-2">
-              ক্যাটেগরি: {{ category.name }}
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">ক্যাটেগরি</p>
+            <h1 class="heading-bangla heading-bangla-1 mb-1">
+              {{ category.name }}
             </h1>
-            <p class="text-lg text-muted font-sans">
+            <p class="text-sm sm:text-base text-muted font-sans">
               {{ category.description || `${category.name} ক্যাটেগরির সকল লেখা` }}
             </p>
           </div>
 
-          <div v-if="posts?.total" class="badge-bangla badge-bangla-primary">
+          <span v-if="posts?.total" class="inline-flex items-center px-3 py-1 rounded-full bg-zinc-900 text-white text-xs sm:text-sm font-medium font-sans self-start sm:self-auto">
             মোট {{ posts.total }} টি লেখা
-          </div>
+          </span>
         </div>
       </header>
 
       <!-- Empty State -->
-      <section v-if="!posts?.data?.length" class="px-3 sm:px-0">
-        <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+      <section v-if="!posts?.data?.length">
+        <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
           <div class="px-4 sm:px-8 py-12 text-center">
             <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -72,12 +72,12 @@ export default {
         </div>
       </section>
 
-      <!-- Posts list (blog-standard card spacing) -->
-      <section v-else class="space-y-6 px-3 sm:px-0">
+      <!-- Posts list -->
+      <section v-else class="space-y-5">
         <article
           v-for="p in posts.data"
           :key="p.id"
-          class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden card-bangla-hover group"
+          class="rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 overflow-hidden transition-all duration-200 group"
           itemscope
           itemtype="https://schema.org/Article"
         >
@@ -189,14 +189,14 @@ export default {
       </nav>
 
       <!-- CTA -->
-      <section v-if="posts?.data?.length" class="px-3 sm:px-0 mt-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-purple-50 border border-zinc-200 shadow-sm">
-          <div class="px-4 sm:px-8 py-6 text-center">
+      <section v-if="posts?.data?.length" class="pt-4">
+        <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
+          <div class="px-5 sm:px-10 py-8 text-center">
             <h3 class="heading-bangla heading-bangla-3 mb-2">আরও ক্যাটেগরি এক্সপ্লোর করুন</h3>
-            <p class="text-muted mb-6 font-sans">বিভিন্ন বিষয়ের উপর আরও লেখা পড়ুন</p>
+            <p class="text-muted mb-5 font-sans text-sm sm:text-base">বিভিন্ন বিষয়ের উপর আরও লেখা পড়ুন</p>
             <div class="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/blog" class="btn-bangla btn-bangla-primary">সব লেখা দেখুন</Link>
-              <Link href="/categories" class="btn-bangla btn-bangla-secondary">সব ক্যাটেগরি</Link>
+              <Link href="/categories" class="btn-bangla bg-white border border-stone-300 text-ink hover:bg-stone-50">সব ক্যাটেগরি</Link>
             </div>
           </div>
         </div>

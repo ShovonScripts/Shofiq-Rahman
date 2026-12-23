@@ -64,7 +64,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen bg-transparent">
+  <div>
     <!-- SEO -->
     <Head>
       <title>{{ metaTitle }}</title>
@@ -81,26 +81,25 @@ export default {
       <meta v-if="coverUrl" name="twitter:image" :content="coverUrl" />
     </Head>
 
-    <!-- Outer container: edge-to-edge on mobile -->
-    <div class="max-w-6xl mx-auto px-0 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="max-w-6xl mx-auto py-2 sm:py-4">
       <!-- Breadcrumb -->
-      <nav class="px-3 sm:px-0 mb-4 sm:mb-6">
+      <nav class="mb-4 sm:mb-6">
         <Link
           href="/books"
-          class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded"
+          class="inline-flex items-center text-sm text-zinc-700 hover:text-black font-medium transition-colors duration-200 group font-sans focus-bangla rounded"
         >
-          <svg class="w-4 h-4 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 mr-1.5 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
           সব বই
         </Link>
       </nav>
 
-      <div class="px-3 sm:px-0 grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 sm:gap-8">
         <!-- Sidebar -->
         <aside class="lg:col-span-1">
           <!-- Cover card -->
-          <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+          <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
             <div class="book-cover-container">
               <img
                 v-if="coverUrl"
@@ -157,7 +156,7 @@ export default {
           </div>
 
           <!-- Details -->
-          <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden mt-4 sm:mt-6">
+          <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden mt-5">
             <div class="p-4 sm:p-6">
               <h3 class="heading-bangla heading-bangla-3 mb-4">বইয়ের তথ্য</h3>
               <div class="space-y-4">
@@ -214,9 +213,8 @@ export default {
 
         <!-- Main content -->
         <div class="lg:col-span-3">
-          <!-- NOTE: px-3 on mobile so text meets the green line; roomier from sm+ -->
-          <article class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-            <div class="px-3 sm:px-8 py-6 sm:py-8">
+          <article class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 sm:px-10 py-6 sm:py-8">
               <!-- Header (no extra horizontal padding so it lines up perfectly) -->
               <header class="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-gray-200">
                 <h1 class="heading-bangla text-2xl sm:text-3xl md:text-4xl mb-3">
@@ -266,15 +264,15 @@ export default {
       </div>
 
       <!-- CTA -->
-      <section class="px-3 sm:px-0 mt-10 sm:mt-12 mb-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 shadow-sm">
-          <div class="px-4 sm:px-8 py-6 sm:py-8 text-center">
-            <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">আরও বই পড়ুন</h3>
-            <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">অন্যান্য বইগুলোও দেখুন</p>
-            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+      <section class="mt-10 sm:mt-14 mb-6">
+        <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
+          <div class="px-5 sm:px-10 py-8 text-center">
+            <h3 class="heading-bangla text-xl sm:text-2xl mb-2">আরও বই পড়ুন</h3>
+            <p class="text-muted mb-5 font-sans text-sm sm:text-base">অন্যান্য বইগুলোও দেখুন</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/books" class="btn-bangla btn-bangla-primary">সব বই দেখুন</Link>
               <Link href="/about" class="btn-bangla btn-bangla-secondary">লেখক সম্পর্কে</Link>
-              <Link href="/blog" class="btn-bangla btn-bangla-ghost">ব্লগ পড়ুন</Link>
+              <Link href="/blog" class="btn-bangla bg-white border border-stone-300 text-ink hover:bg-stone-50">ব্লগ পড়ুন</Link>
             </div>
           </div>
         </div>
@@ -294,8 +292,8 @@ export default {
   margin-bottom: 1rem;
 }
 .prose p{ line-height: 1.8; margin-bottom: 1.25rem; }
-.prose a{ color:#3b82f6; text-decoration: underline; }
-.prose a:hover{ color:#1d4ed8; }
+.prose a{ color:#18181b; text-decoration: underline; }
+.prose a:hover{ color:#000000; }
 .prose img{ max-width:100%; height:auto; border-radius:.5rem; margin:1.5rem 0; }
 .prose blockquote{ border-left:4px solid #e5e7eb; padding-left:1rem; font-style:italic; color:#6b7280; margin:1.5rem 0; }
 .prose ul,.prose ol{ margin-bottom:1.25rem; padding-left:1.625rem; }

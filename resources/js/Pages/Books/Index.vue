@@ -68,16 +68,17 @@ export default {
       <meta name="description" content="প্রকাশিত বইগুলোর তালিকা" />
     </Head>
 
-    <!-- Header (edge-to-edge on mobile) -->
-    <header class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 mb-6 sm:mb-8">
-      <div class="px-3 sm:px-0 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6">
+    <!-- Header -->
+    <header class="mb-6 sm:mb-8 pb-5 border-b border-stone-200/80">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
         <div>
-          <h1 class="heading-bangla text-2xl sm:text-3xl md:text-4xl mb-1.5 sm:mb-2">বইয়ের তালিকা</h1>
-          <p class="text-base sm:text-lg text-muted font-sans">প্রকাশিত বই</p>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">গ্রন্থাবলি</p>
+          <h1 class="heading-bangla text-2xl sm:text-3xl md:text-4xl mb-1.5">বইয়ের তালিকা</h1>
+          <p class="text-sm sm:text-base text-muted font-sans">প্রকাশিত বইসমূহ</p>
         </div>
 
         <!-- Search -->
-        <form class="flex gap-2 sm:gap-3 w-full lg:w-auto" @submit.prevent="submit()" role="search" aria-label="বই সার্চ">
+        <form class="flex gap-2 w-full lg:w-auto" @submit.prevent="submit()" role="search" aria-label="বই সার্চ">
           <div class="relative flex-1 lg:w-80">
             <input
               v-model.trim="q"
@@ -88,19 +89,19 @@ export default {
               spellcheck="false"
               aria-label="বই খুঁজুন"
               :aria-busy="submitting ? 'true' : 'false'"
-              class="input-bangla pl-10"
+              class="input-bangla pl-10 py-2.5 bg-white border-stone-300"
               placeholder="বই খুঁজুন..."
               :disabled="submitting"
             />
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
           </div>
           <button
             type="submit"
-            class="btn-bangla btn-bangla-primary whitespace-nowrap px-5 sm:px-6"
+            class="btn-bangla btn-bangla-primary whitespace-nowrap px-4 sm:px-6"
             :disabled="submitting"
             :aria-disabled="submitting ? 'true' : 'false'"
           >
@@ -117,27 +118,25 @@ export default {
       </div>
     </header>
 
-    <!-- Genres (edge-to-edge on mobile) -->
-    <section v-if="allGenres?.length" class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 mb-6 sm:mb-8">
-      <div class="px-3 sm:px-0 flex flex-wrap gap-2.5 sm:gap-3" role="list" aria-label="জেনার ফিল্টার">
-        <!-- All -->
+    <!-- Genres -->
+    <section v-if="allGenres?.length" class="mb-6 sm:mb-8">
+      <div class="flex flex-wrap gap-2" role="list" aria-label="জেনার ফিল্টার">
         <button
           type="button"
-          class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-          :class="pickedGenres.length === 0 ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 focus-bangla font-sans border"
+          :class="pickedGenres.length === 0 ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white text-gray-700 border-stone-200 hover:border-stone-400'"
           @click="pickedGenres.length ? clearFilters() : null"
-          aria-pressed="pickedGenres.length === 0"
+          :aria-pressed="pickedGenres.length === 0"
         >
           সব
         </button>
 
-        <!-- Each Genre -->
         <button
           v-for="g in allGenres"
           :key="g.slug"
           type="button"
-          class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 focus-bangla font-sans"
-          :class="pickedGenres.includes(g.slug) ? 'bg-zinc-900 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 focus-bangla font-sans border"
+          :class="pickedGenres.includes(g.slug) ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm' : 'bg-white text-gray-700 border-stone-200 hover:border-stone-400'"
           @click="toggleGenre(g.slug)"
           :aria-pressed="pickedGenres.includes(g.slug)"
         >
@@ -145,11 +144,10 @@ export default {
         </button>
       </div>
 
-      <!-- Clear -->
-      <div v-if="hasFilters" class="px-3 sm:px-0 mt-3 sm:mt-4">
+      <div v-if="hasFilters" class="mt-3">
         <button
           type="button"
-          class="text-zinc-900 hover:text-black text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
+          class="text-zinc-900 hover:text-black text-xs sm:text-sm font-medium transition-colors duration-200 flex items-center gap-1 font-sans"
           @click="clearFilters"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -160,22 +158,20 @@ export default {
       </div>
     </section>
 
-    <!-- Books Count (edge-to-edge on mobile) -->
-    <section v-if="books?.total" class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 mb-6 sm:mb-8">
-      <div class="px-3 sm:px-0">
-        <div class="badge-bangla badge-bangla-primary text-base sm:text-lg">
-          মোট {{ books.total }}টি বই
-        </div>
+    <!-- Books Count -->
+    <section v-if="books?.total" class="mb-5">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-zinc-900 text-white text-xs sm:text-sm font-medium font-sans">
+        মোট {{ books.total }}টি বই
       </div>
     </section>
 
-    <!-- Books Grid (edge-to-edge on mobile) -->
-    <section class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8">
-      <div v-if="books?.data?.length" class="px-3 sm:px-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-6">
+    <!-- Books Grid -->
+    <section>
+      <div v-if="books?.data?.length" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
         <article
           v-for="b in books.data"
           :key="b.id"
-          class="group flex flex-col overflow-hidden rounded-md bg-white border border-gray-100 shadow-sm"
+          class="group flex flex-col overflow-hidden rounded-xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 transition-all duration-200"
         >
           <!-- Cover (3:4 ratio with subtle depth) -->
           <div class="book-cover-container overflow-hidden">
@@ -300,14 +296,14 @@ export default {
     </nav>
 
     <!-- CTA -->
-    <section v-if="books?.data?.length" class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 mt-10 sm:mt-12 mb-12">
-      <div class="px-3 sm:px-0 card-bangla bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200">
-        <div class="p-6 text-center">
-          <h3 class="heading-bangla heading-bangla-2 mb-2">আরও বই এক্সপ্লোর করুন</h3>
-          <p class="text-muted mb-6 font-sans">সাহিত্যকর্ম সম্পর্কে আরও জানুন</p>
+    <section v-if="books?.data?.length" class="mt-10 sm:mt-14 mb-6">
+      <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
+        <div class="px-5 sm:px-10 py-8 text-center">
+          <h3 class="heading-bangla text-xl sm:text-2xl mb-2">আরও বই এক্সপ্লোর করুন</h3>
+          <p class="text-muted mb-5 font-sans text-sm sm:text-base">সাহিত্যকর্ম সম্পর্কে আরও জানুন</p>
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/about" class="btn-bangla btn-bangla-primary">লেখক সম্পর্কে</Link>
-            <Link href="/blog"  class="btn-bangla btn-bangla-secondary">ব্লগ পড়ুন</Link>
+            <Link href="/blog" class="btn-bangla bg-white border border-stone-300 text-ink hover:bg-stone-50">ব্লগ পড়ুন</Link>
           </div>
         </div>
       </div>

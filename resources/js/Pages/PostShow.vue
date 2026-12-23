@@ -135,41 +135,37 @@ export default {
     </div>
 
     <!-- Back Button -->
-    <div class="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 pt-8">
+    <div class="max-w-4xl mx-auto pt-2 sm:pt-4">
       <Link
         href="/blog"
-        class="inline-flex items-center text-zinc-900 hover:text-black font-medium transition-colors duration-200 mb-4 sm:mb-6 font-sans focus-bangla rounded"
+        class="inline-flex items-center text-sm text-zinc-700 hover:text-black font-medium transition-colors duration-200 mb-4 sm:mb-6 font-sans focus-bangla rounded"
       >
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
         ব্লগে ফিরে যান
       </Link>
     </div>
 
-    <!-- Full-bleed Cover (edge-to-edge on mobile; boxed from sm+) -->
-    <div v-if="coverUrl" class="w-full">
-      <div class="px-0 sm:px-6 lg:px-8">
-        <div class="max-w-4xl mx-auto">
-          <div class="relative aspect-[16/9] overflow-hidden rounded-none sm:rounded-2xl shadow sm:shadow-md bg-gray-100">
-            <img
-              :src="coverUrl"
-              :alt="post.title"
-              class="absolute inset-0 w-full h-full object-cover"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </div>
-        </div>
+    <!-- Cover -->
+    <div v-if="coverUrl" class="max-w-4xl mx-auto mb-6">
+      <div class="relative aspect-[16/9] overflow-hidden rounded-2xl border border-stone-200/80 shadow-sm bg-stone-100">
+        <img
+          :src="coverUrl"
+          :alt="post.title"
+          class="absolute inset-0 w-full h-full object-cover"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
       </div>
     </div>
 
     <!-- Main Content -->
-    <article class="max-w-4xl mx-auto px-0 sm:px-6 lg:px-8 py-6 sm:py-8">
-      <div class="rounded-none sm:rounded-xl bg-white border-0 sm:border sm:border-gray-200 shadow-none sm:shadow-sm overflow-hidden">
+    <article class="max-w-4xl mx-auto pb-8">
+      <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
         <!-- Header -->
-        <header class="px-3 sm:px-8 pt-6 sm:pt-8 pb-4">
+        <header class="px-5 sm:px-10 pt-6 sm:pt-9 pb-5 border-b border-stone-100">
           <h1 class="heading-bangla text-2xl sm:text-3xl md:text-4xl mb-3 sm:mb-4">
             {{ post.title }}
           </h1>
@@ -226,9 +222,7 @@ export default {
         </header>
 
         <!-- Article Content -->
-        <!-- px-0 on mobile so text touches left/right edge (green line),
-             with comfy gutters from sm+ -->
-        <div class="px-0 sm:px-8 pb-6 sm:pb-8">
+        <div class="px-5 sm:px-10 py-6 sm:py-8">
           <!-- Series Banner (if part of a published series) -->
           <div
             v-if="post.series"
@@ -245,11 +239,9 @@ export default {
             </span>
           </div>
 
-          <!-- Markdown Content (neutralized horizontal margins) -->
+          <!-- Markdown Content -->
           <div
-            class="prose max-w-none sm:prose-lg m-0 p-0
-                   prose-p:m-0 prose-headings:m-0 prose-ul:my-0 prose-ol:my-0 prose-blockquote:m-0
-                   prose-img:mx-0 prose-table:mx-0"
+            class="prose max-w-none sm:prose-lg !mx-0 !px-0 prose-p:leading-[1.9] prose-headings:scroll-mt-20"
             v-html="htmlBody"
           ></div>
 

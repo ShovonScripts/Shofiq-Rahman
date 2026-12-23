@@ -38,7 +38,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen bg-transparent">
+  <div>
     <!-- SEO -->
     <Head>
       <title>{{ metaTitle }}</title>
@@ -47,57 +47,51 @@ export default {
       <link v-if="posts?.next_page_url" rel="next" :href="posts.next_page_url" />
     </Head>
 
-    <!-- Outer container: edge-to-edge on mobile, boxed from sm+ -->
-    <div class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8">
+    <div class="max-w-5xl mx-auto space-y-6 sm:space-y-8">
       <!-- Header -->
-      <header class="px-3 sm:px-0 mb-6">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <h1 class="heading-bangla heading-bangla-1 mb-1">সার্চ ফলাফল</h1>
-            <div v-if="q && posts?.total" class="text-lg text-muted font-sans">
-              “<span class="font-semibold text-ink">{{ q }}</span>” — মোট {{ posts.total }} টি ফলাফল
-            </div>
-            <div v-else-if="q" class="text-lg text-muted font-sans">
-              কীওয়ার্ড: “<span class="font-semibold text-ink">{{ q }}</span>”
-            </div>
-          </div>
+      <header class="pb-5 border-b border-stone-200/80">
+        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">অনুসন্ধান</p>
+        <h1 class="heading-bangla heading-bangla-1 mb-1">সার্চ ফলাফল</h1>
+        <div v-if="q && posts?.total" class="text-sm sm:text-base text-muted font-sans">
+          “<span class="font-semibold text-ink">{{ q }}</span>” — মোট {{ posts.total }} টি ফলাফল
+        </div>
+        <div v-else-if="q" class="text-sm sm:text-base text-muted font-sans">
+          কীওয়ার্ড: “<span class="font-semibold text-ink">{{ q }}</span>”
         </div>
       </header>
 
       <!-- Search Form -->
-      <section class="px-3 sm:px-0 mb-8">
-        <form @submit.prevent="submitSearch" class="flex flex-col sm:flex-row gap-4" action="/search" method="get" role="search" aria-label="পোস্ট সার্চ">
+      <section>
+        <form @submit.prevent="submitSearch" class="flex flex-col sm:flex-row gap-3" action="/search" method="get" role="search" aria-label="পোস্ট সার্চ">
           <div class="flex-1">
             <label for="q" class="sr-only">খুঁজুন</label>
             <div class="relative">
               <input
                 id="q"
                 v-model="searchQuery"
-                class="input-bangla pl-12 w-full"
+                class="input-bangla pl-11 w-full bg-white border-stone-300 py-2.5"
                 type="search"
                 name="q"
                 placeholder="কীওয়ার্ড লিখে খুঁজুন…"
                 aria-label="পোস্ট খুঁজুন"
                 autocomplete="off"
               />
-              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
               </div>
             </div>
           </div>
-          <div>
-            <button class="btn-bangla btn-bangla-primary px-8 py-3 whitespace-nowrap w-full sm:w-auto" type="submit">
-              খুঁজুন
-            </button>
-          </div>
+          <button class="btn-bangla btn-bangla-primary px-7 py-2.5 whitespace-nowrap w-full sm:w-auto" type="submit">
+            খুঁজুন
+          </button>
         </form>
       </section>
 
       <!-- No-query state -->
-      <section v-if="!q" class="px-3 sm:px-0">
-        <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+      <section v-if="!q">
+        <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
           <div class="px-4 sm:px-8 py-12 text-center">
             <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -109,8 +103,8 @@ export default {
       </section>
 
       <!-- Empty results -->
-      <section v-else-if="!posts?.data?.length" class="px-3 sm:px-0">
-        <div class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
+      <section v-else-if="!posts?.data?.length">
+        <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
           <div class="px-4 sm:px-8 py-12 text-center">
             <svg class="w-16 h-16 text-amber-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -132,11 +126,11 @@ export default {
       </section>
 
       <!-- Results list -->
-      <section v-else class="space-y-6 px-3 sm:px-0">
+      <section v-else class="space-y-4">
         <article
           v-for="p in posts.data"
           :key="p.id"
-          class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden card-bangla-hover group"
+          class="rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 overflow-hidden transition-all duration-200 group"
           itemscope
           itemtype="https://schema.org/Article"
         >
@@ -221,8 +215,8 @@ export default {
       </nav>
 
       <!-- Tips CTA -->
-      <section v-if="posts?.data?.length" class="px-3 sm:px-0 mt-12">
-        <div class="rounded-md sm:rounded-xl bg-zinc-100 border border-zinc-200 shadow-sm">
+      <section v-if="posts?.data?.length" class="pt-4">
+        <div class="rounded-2xl bg-stone-50 border border-stone-200 shadow-sm">
           <div class="px-4 sm:px-8 py-6">
             <h3 class="heading-bangla font-bold text-ink mb-4 flex items-center">
               <svg class="w-5 h-5 text-zinc-900 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

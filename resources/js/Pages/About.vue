@@ -32,7 +32,7 @@ const formatBnDate = (val) => {
     </Head>
 
     <!-- ===== Cover & Avatar ===== -->
-    <section v-if="profile" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-4">
+    <section v-if="profile" class="pt-2 pb-4">
       <div class="relative w-full h-48 sm:h-64 md:h-80 rounded-2xl bg-stone-200 overflow-hidden shadow-sm border border-stone-200/80">
         <img
           v-if="profile.cover_url"
@@ -65,7 +65,7 @@ const formatBnDate = (val) => {
     </section>
 
     <!-- ===== Content ===== -->
-    <section class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-8">
+    <section class="max-w-5xl mx-auto pb-8">
       <div v-if="profile" class="space-y-6 sm:space-y-8">
         <!-- Name + chips -->
         <div class="text-center">
@@ -108,24 +108,24 @@ const formatBnDate = (val) => {
         </div>
 
         <!-- Bio -->
-        <article v-if="profile.bio_md" class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-          <div class="px-3 sm:px-8 py-6 sm:py-8">
+        <article v-if="profile.bio_md" class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-8 py-6 sm:py-8">
             <h2 class="heading-bangla heading-bangla-2 mb-4 sm:mb-6">পরিচিতি</h2>
             <div class="prose max-w-none" v-html="md(profile.bio_md)"></div>
           </div>
         </article>
 
         <!-- Achievements summary -->
-        <article v-if="profile.achievements_summary_md" class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-          <div class="px-3 sm:px-8 py-6 sm:py-8">
+        <article v-if="profile.achievements_summary_md" class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-8 py-6 sm:py-8">
             <h2 class="heading-bangla heading-bangla-2 mb-4 sm:mb-6">অর্জনের সারসংক্ষেপ</h2>
             <div class="prose max-w-none" v-html="md(profile.achievements_summary_md)"></div>
           </div>
         </article>
 
         <!-- Achievements list -->
-        <section v-if="profile.achievements?.length" class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-          <div class="px-3 sm:px-8 py-6 sm:py-8">
+        <section v-if="profile.achievements?.length" class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-8 py-6 sm:py-8">
             <h2 class="heading-bangla heading-bangla-2 mb-4 sm:mb-6">অর্জনসমূহ</h2>
             <ul class="space-y-6">
               <li
@@ -159,8 +159,8 @@ const formatBnDate = (val) => {
         </section>
 
         <!-- Life events -->
-        <section v-if="profile.events?.length" class="rounded-md sm:rounded-xl bg-white border border-gray-100 shadow-sm overflow-hidden">
-          <div class="px-3 sm:px-8 py-6 sm:py-8">
+        <section v-if="profile.events?.length" class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 sm:px-8 py-6 sm:py-8">
             <h2 class="heading-bangla heading-bangla-2 mb-4 sm:mb-6">জীবনী</h2>
 
             <ol class="relative border-s border-gray-200 ps-6 md:ps-8">
@@ -209,14 +209,14 @@ const formatBnDate = (val) => {
 
       <!-- CTA -->
       <section v-if="profile" class="mt-10 sm:mt-12">
-        <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-zinc-200 shadow-sm">
-          <div class="px-3 sm:px-8 py-6 sm:py-8 text-center">
-            <h3 class="heading-bangla text-xl sm:text-2xl mb-3 sm:mb-4">লেখকের সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
-            <p class="text-muted mb-5 sm:mb-6 font-sans text-base sm:text-lg">বই এবং লেখা পড়ুন</p>
-            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+        <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
+          <div class="px-5 sm:px-10 py-8 text-center">
+            <h3 class="heading-bangla text-xl sm:text-2xl mb-3">লেখকের সাহিত্যকর্ম এক্সপ্লোর করুন</h3>
+            <p class="text-muted mb-5 font-sans text-sm sm:text-base">বই এবং লেখা পড়ুন</p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/books" class="btn-bangla btn-bangla-primary">বই দেখুন</Link>
               <Link href="/blog" class="btn-bangla btn-bangla-secondary">ব্লগ পড়ুন</Link>
-              <Link href="/contact" class="btn-bangla btn-bangla-ghost">যোগাযোগ করুন</Link>
+              <Link href="/contact" class="btn-bangla bg-white border border-stone-300 text-ink hover:bg-stone-50">যোগাযোগ করুন</Link>
             </div>
           </div>
         </div>
