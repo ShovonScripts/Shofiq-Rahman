@@ -126,6 +126,12 @@ class HandleInertiaRequests extends Middleware
                 'facebook_card' => $fbCard,
             ],
 
+            // ✅ Dynamic feature flags
+            'features' => [
+                'photography_enabled' => ($s['photography_enabled'] ?? '0') === '1'
+                    && \App\Models\Photograph::published()->exists(),
+            ],
+
             // ✅ Brand (for Navbar/Footer etc.)
             'brand' => [
                 'name' => $siteName,

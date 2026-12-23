@@ -21,6 +21,7 @@ use App\Http\Controllers\Dashboard\ContactMessageController as DashboardContactC
 use App\Http\Controllers\Dashboard\DashboardController;               // main dashboard
 use App\Http\Controllers\Dashboard\GenreController as DashboardGenreController;
 use App\Http\Controllers\Dashboard\HomepageController;
+use App\Http\Controllers\Dashboard\PhotographController as DashboardPhotographController;
 use App\Http\Controllers\Dashboard\PostController as DashboardPostController;
 use App\Http\Controllers\Dashboard\SeoController;
 use App\Http\Controllers\Dashboard\SeriesController as DashboardSeriesController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\Dashboard\UserController as AdminUserController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\PhotographyController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SeriesController;
@@ -92,6 +94,9 @@ Route::get('/series/{slug}', [SeriesController::class, 'show'])->name('series.sh
 
 // Alapcharita (Author Facebook-style Feed)
 Route::get('/alapcharita', [AlapcharitaController::class, 'index'])->name('alapcharita.index');
+
+// Photography Gallery (auto-shown when enabled & has photos)
+Route::get('/photography', [PhotographyController::class, 'index'])->name('photography.index');
 
 // Feeds
 Route::get('/feed', [FeedController::class, 'index'])->name('rss');
@@ -196,6 +201,18 @@ Route::get('/sitemap.xml', function () {
             }
         }
         $add("{$site}/alapcharita", $nowIso, 'daily', '0.8', $alapImages);
+
+        if (\App\Models\Setting::get('photography_enabled', '0') === '1') {
+            $galleryPhotos = \App\Models\Photograph::published()
+                ->galleryOrder()
+                ->limit(200)
+                ->get(['title', 'image']);
+            if ($galleryPhotos->isNotEmpty()) {
+                $pImgs = $galleryPhotos->map(fn ($ph) => $ph->image_url ? ['loc' => $ph->image_url, 'title' => $ph->title] : null)
+                    ->filter()->values()->all();
+                $add("{$site}/photography", $nowIso, 'weekly', '0.7', $pImgs);
+            }
+        }
 
         $add("{$site}/contact", $nowIso, 'monthly', '0.4');
         $add("{$site}/blog", $nowIso, 'daily', '0.8');
@@ -402,6 +419,18 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureAdmin::class.':author'])
             Route::patch('/{statusUpdate}/pin', [DashboardStatusUpdateController::class, 'togglePin'])->name('pin')->whereNumber('statusUpdate');
             Route::patch('/{statusUpdate}/toggle', [DashboardStatusUpdateController::class, 'toggleStatus'])->name('toggle')->whereNumber('statusUpdate');
             Route::delete('/{statusUpdate}', [DashboardStatusUpdateController::class, 'destroy'])->name('destroy')->whereNumber('statusUpdate');
+        });
+
+        // Photography Gallery management (with manual & automatic ON/OFF)
+        Route::prefix('photography')->name('photography.')->group(function () {
+            Route::get('/', [DashboardPhotographController::class, 'index'])->name('index');
+            Route::post('/', [DashboardPhotographController::class, 'store'])->name('store');
+            Route::patch('/toggle-section', [DashboardPhotographController::class, 'toggleSection'])->name('toggleSection');
+            Route::get('/{photograph}/edit', [DashboardPhotographController::class, 'edit'])->name('edit')->whereNumber('photograph');
+            Route::put('/{photograph}', [DashboardPhotographController::class, 'update'])->name('update')->whereNumber('photograph');
+            Route::patch('/{photograph}/toggle', [DashboardPhotographController::class, 'toggleStatus'])->name('toggle')->whereNumber('photograph');
+            Route::patch('/{photograph}/featured', [DashboardPhotographController::class, 'toggleFeatured'])->name('featured')->whereNumber('photograph');
+            Route::delete('/{photograph}', [DashboardPhotographController::class, 'destroy'])->name('destroy')->whereNumber('photograph');
         });
 
         /*

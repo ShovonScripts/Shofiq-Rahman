@@ -43,6 +43,7 @@ export default {
             { label: 'Homepage', adminOnly: true, href: r('dashboard.homepage.edit')  || '/dashboard/homepage',  path: '/dashboard/homepage',  icon: 'layout' },
             { label: 'Posts',       href: r('dashboard.posts.index')       || '/dashboard/posts',       path: '/dashboard/posts',       icon: 'posts' },
             { label: 'Alapcharita', href: r('dashboard.alapcharita.index') || '/dashboard/alapcharita', path: '/dashboard/alapcharita', icon: 'chat' },
+            { label: 'Photography', href: r('dashboard.photography.index') || '/dashboard/photography', path: '/dashboard/photography', icon: 'layout' },
             { label: 'Series',      href: r('dashboard.series.index')      || '/dashboard/series',      path: '/dashboard/series',      icon: 'posts' },
             { label: 'Books',     href: r('dashboard.books.index')     || '/dashboard/books',     path: '/dashboard/books',     icon: 'books' },
             { label: 'Genres',    href: r('dashboard.genres.index')    || '/dashboard/genres',    path: '/dashboard/genres',    icon: 'tag' },

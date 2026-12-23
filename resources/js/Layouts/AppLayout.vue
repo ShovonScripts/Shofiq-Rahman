@@ -48,15 +48,21 @@ export default {
       const r = (...args) => {
         try { return this.route ? this.route(...args) : null } catch { return null }
       }
-      return [
+      const items = [
         { label: 'হোম',         href: r('home') || '/',                        path: '/' },
         { label: 'লেখালেখি',     href: r('blog') || '/blog',                    path: '/blog' },
         { label: 'আলাপচারিতা',   href: r('alapcharita.index') || '/alapcharita', path: '/alapcharita' },
         { label: 'ধারাবাহিক',    href: r('series.index') || '/series',          path: '/series' },
         { label: 'বই',           href: r('books.index') || '/books',            path: '/books' },
-        { label: 'পরিচিতি',      href: r('about') || '/about',                  path: '/about' },
-        { label: 'যোগাযোগ',      href: r('contact') || '/contact',              path: '/contact' },
       ]
+      if (this.$page?.props?.features?.photography_enabled) {
+        items.push({ label: 'ফটোগ্রাফি', href: r('photography.index') || '/photography', path: '/photography' })
+      }
+      items.push(
+        { label: 'পরিচিতি', href: r('about') || '/about', path: '/about' },
+        { label: 'যোগাযোগ', href: r('contact') || '/contact', path: '/contact' },
+      )
+      return items
     },
   },
 

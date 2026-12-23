@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\Photograph;
 use App\Models\Post;
 use App\Models\StatusUpdate;
 use Illuminate\Http\Request;
@@ -12,7 +13,7 @@ class LikeController extends Controller
     public function toggle(Request $request)
     {
         $data = $request->validate([
-            'type' => 'required|in:post,book,status',
+            'type' => 'required|in:post,book,status,photo',
             'id' => 'required|integer',
         ]);
 
@@ -20,6 +21,7 @@ class LikeController extends Controller
         $model = match ($data['type']) {
             'post' => Post::published()->findOrFail($data['id']),
             'book' => Book::published()->findOrFail($data['id']),
+            'photo' => Photograph::published()->findOrFail($data['id']),
             default => StatusUpdate::published()->findOrFail($data['id']),
         };
 

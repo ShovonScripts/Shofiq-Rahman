@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Comment;
+use App\Models\Photograph;
 use App\Models\Post;
 use App\Models\StatusUpdate;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class CommentController extends Controller
         $this->authorize('create', Comment::class);
 
         $data = $request->validate([
-            'type' => 'required|in:post,book,status',
+            'type' => 'required|in:post,book,status,photo',
             'id' => 'required|integer',
             'body' => 'required|string|min:2|max:3000',
             'website' => 'nullable|size:0', // honeypot
@@ -39,10 +40,11 @@ class CommentController extends Controller
         $model = match ($data['type']) {
             'post' => Post::published()->findOrFail($data['id']),
             'book' => Book::published()->findOrFail($data['id']),
+            'photo' => Photograph::published()->findOrFail($data['id']),
             default => StatusUpdate::published()->findOrFail($data['id']),
         };
 
-        $autoApprove = $data['type'] === 'status';
+        $autoApprove = in_array($data['type'], ['status', 'photo'], true);
 
         $comment = $model->comments()->create([
             'user_id' => $request->user()->id,

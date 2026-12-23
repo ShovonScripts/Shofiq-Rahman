@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Book;
 use App\Models\Comment;
+use App\Models\Photograph;
 use App\Models\Post;
 use App\Models\StatusUpdate;
 use App\Models\User;
@@ -24,7 +25,7 @@ class CommentPolicy
     {
         $parent = $comment->commentable;
 
-        return $user->isAdmin() || (($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate)
+        return $user->isAdmin() || (($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate || $parent instanceof Photograph)
             && (int) $parent->user_id === (int) $user->id);
     }
 
@@ -42,7 +43,7 @@ class CommentPolicy
         $ownerId = null;
         $parent = $comment->commentable;
 
-        if ($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate) {
+        if ($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate || $parent instanceof Photograph) {
             $ownerId = $parent->user_id ?? null;
         }
 
