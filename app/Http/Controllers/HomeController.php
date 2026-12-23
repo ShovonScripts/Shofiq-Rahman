@@ -6,8 +6,10 @@ use App\Models\Book;
 use App\Models\HomeBanner;
 use App\Models\Post;
 use App\Models\Setting;
+use App\Models\StatusUpdate;
 use App\Support\CacheKeys;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 class HomeController extends Controller
@@ -58,6 +60,21 @@ class HomeController extends Controller
                 ])
         );
 
+        $latestUpdates = Schema::hasTable('status_updates')
+            ? StatusUpdate::published()
+                ->orderByDesc('is_pinned')
+                ->orderByDesc('published_at')
+                ->take(3)
+                ->get()
+                ->map(fn ($u) => [
+                    'id' => $u->id,
+                    'content' => $u->content,
+                    'mood' => $u->mood,
+                    'image_url' => $u->image_url,
+                    'published_human' => optional($u->published_at)->diffForHumans(),
+                ])
+            : collect();
+
         $s = Setting::allCached();
         $authorPhoto = $s['home_author_photo'] ?? null;
 
@@ -72,6 +89,7 @@ class HomeController extends Controller
             'latest_posts' => $posts,
             'latest_books' => $books,
             'author' => $author,
+            'latest_updates' => $latestUpdates,
         ]);
     }
 }

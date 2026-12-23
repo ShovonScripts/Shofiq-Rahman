@@ -32,7 +32,7 @@ defineProps({
 </script>
 
 <template>
-  <section v-if="url" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <section v-if="url" class="py-4 sm:py-6">
     <div class="relative overflow-hidden rounded-2xl bg-white border border-stone-200 shadow-sm">
       <!-- Subtle top accent bar -->
       <div class="h-1 w-full bg-gradient-to-r from-[#1877F2] via-zinc-900 to-[#1877F2]/80" />

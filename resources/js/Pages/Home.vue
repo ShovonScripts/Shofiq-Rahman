@@ -19,6 +19,7 @@ export default {
     latest_posts: Array,
     latest_books: Array,
     author: Object,
+    latest_updates: { type: Array, default: () => [] },
     genres: { type: Array, default: () => [] },
     categories: { type: Array, default: () => [] },
   },
@@ -59,7 +60,13 @@ export default {
     currentTickerItem() {
       if (this.tickerItems.length === 0) return null
       return this.tickerItems[this.currentTickerIndex]
-    }
+    },
+    leadPost() {
+      return this.latest_posts?.length ? this.latest_posts[0] : null
+    },
+    secondaryPosts() {
+      return this.latest_posts?.length > 1 ? this.latest_posts.slice(1, 5) : []
+    },
   },
   methods: {
     nextSlide() {
@@ -229,30 +236,6 @@ export default {
           </div>
         </div>
 
-        <!-- Top-Right Slide Counter + Pause/Play -->
-        <div
-          v-if="banners.length > 1"
-          class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5"
-        >
-          <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-[11px] sm:text-xs font-medium tracking-wide border border-white/15">
-            {{ currentSlide + 1 }} / {{ banners.length }}
-          </span>
-          <button
-            type="button"
-            @click.stop="togglePause"
-            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md text-white grid place-items-center transition-colors border border-white/15 focus-bangla"
-            :aria-label="isPaused ? 'স্লাইডার চালু করুন' : 'স্লাইডার থামান'"
-            :title="isPaused ? 'চালু করুন' : 'থামান'"
-          >
-            <svg v-if="!isPaused" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-            </svg>
-            <svg v-else class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </button>
-        </div>
-
         <!-- Previous Button (z-20 so always clickable!) -->
         <button
           v-if="banners.length > 1"
@@ -372,7 +355,7 @@ export default {
       </div>
     </section>
 
-    <!-- Latest Blog Posts -->
+    <!-- Latest Blog Posts (Zero-orphan editorial lead + 2x2 grid) -->
     <section class="py-10 sm:py-14">
       <div class="flex items-end justify-between gap-4 mb-6 sm:mb-8 pb-3 border-b border-stone-200/80">
         <div>
@@ -390,12 +373,54 @@ export default {
         </Link>
       </div>
 
-      <div v-if="latest_posts?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-        <PostCard
-          v-for="post in latest_posts"
-          :key="post.id"
-          :post="post"
-        />
+      <div v-if="leadPost" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Featured Lead Post -->
+        <article class="lg:col-span-6 group flex flex-col overflow-hidden rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 transition-all duration-200">
+          <Link :href="`/lekha/${leadPost.slug}`" class="block aspect-[16/10] overflow-hidden bg-stone-100">
+            <img
+              v-if="leadPost.cover_url"
+              :src="leadPost.cover_url"
+              :alt="leadPost.title"
+              class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+              loading="lazy"
+            />
+            <div v-else class="w-full h-full bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center">
+              <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </div>
+          </Link>
+          <div class="p-5 sm:p-7 flex flex-col flex-1">
+            <div class="flex items-center gap-2 mb-3 font-sans">
+              <span class="px-2.5 py-0.5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold">সর্বশেষ</span>
+              <span v-if="leadPost.date" class="text-xs text-muted">{{ leadPost.date }}</span>
+            </div>
+            <h3 class="heading-bangla text-xl sm:text-2xl font-bold text-ink mb-2.5 group-hover:underline leading-snug">
+              <Link :href="`/lekha/${leadPost.slug}`">{{ leadPost.title }}</Link>
+            </h3>
+            <p v-if="leadPost.excerpt" class="text-sm sm:text-[15px] text-muted leading-relaxed-bangla line-clamp-3 font-sans">
+              {{ leadPost.excerpt }}
+            </p>
+            <Link
+              :href="`/lekha/${leadPost.slug}`"
+              class="inline-flex items-center gap-1 mt-auto pt-5 text-sm font-semibold text-zinc-900 hover:text-black font-sans group/lead"
+            >
+              <span>সম্পূর্ণ পড়ুন</span>
+              <svg class="w-4 h-4 transform group-hover/lead:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+        </article>
+
+        <!-- Secondary 4 Posts (2x2 Grid) -->
+        <div v-if="secondaryPosts.length" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+          <PostCard
+            v-for="post in secondaryPosts"
+            :key="post.id"
+            :post="post"
+          />
+        </div>
       </div>
       <div v-else class="text-center py-12 rounded-2xl border border-dashed border-stone-300 bg-white/60">
         <p class="text-muted text-sm font-sans">এখনও কোনো পোস্ট প্রকাশিত হয়নি।</p>
@@ -489,6 +514,47 @@ export default {
             />
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Recent Alapcharita Highlights -->
+    <section v-if="latest_updates?.length" class="pb-8 sm:pb-10">
+      <div class="flex items-end justify-between gap-4 mb-5 pb-3 border-b border-stone-200/80">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">টুকরো কথা</p>
+          <h2 class="heading-bangla text-2xl sm:text-3xl">সাম্প্রতিক আলাপচারিতা</h2>
+        </div>
+        <Link
+          href="/alapcharita"
+          class="inline-flex items-center text-sm text-zinc-900 hover:text-black font-medium transition-colors duration-200 group font-sans shrink-0"
+        >
+          সব দেখুন
+          <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </Link>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <Link
+          v-for="u in latest_updates"
+          :key="u.id"
+          :href="`/alapcharita#post-${u.id}`"
+          class="group rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 p-5 flex flex-col justify-between gap-3 transition-all duration-200"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs text-muted font-sans">
+              <span>{{ u.published_human || '' }}</span>
+              <span v-if="u.mood" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 text-[11px] font-medium">
+                {{ u.mood }}
+              </span>
+            </div>
+            <p class="text-sm text-gray-800 leading-relaxed line-clamp-3 font-sans whitespace-pre-line">
+              {{ u.content }}
+            </p>
+          </div>
+          <span class="text-xs font-medium text-zinc-900 font-sans group-hover:underline">পড়ুন →</span>
+        </Link>
       </div>
     </section>
 

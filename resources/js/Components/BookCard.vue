@@ -40,7 +40,7 @@ export default {
         </div>
       </div>
 
-      <div class="p-3 sm:p-4 flex-1">
+      <div class="p-3 sm:p-4 flex flex-col flex-1">
         <h3 class="heading-bangla text-sm sm:text-base mb-1 line-clamp-2 group-hover:text-zinc-900 transition-colors">
           <Link :href="`/books/${book.slug}`" class="hover:no-underline focus-bangla rounded">
             {{ book.title }}
@@ -106,7 +106,7 @@ export default {
           </div>
         </div>
 
-        <div class="mt-3 flex gap-2">
+        <div class="mt-auto pt-3 flex gap-2">
           <Link
             :href="`/books/${book.slug}`"
             class="flex-1 bg-zinc-900 hover:bg-black text-white text-[12px] sm:text-xs py-2 px-3 rounded text-center transition-colors duration-200 font-sans"

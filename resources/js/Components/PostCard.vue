@@ -53,7 +53,7 @@ export default {
 
       <Link
         :href="`/lekha/${post.slug}`"
-        class="inline-flex items-center mt-3 text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
+        class="inline-flex items-center mt-auto pt-3 text-zinc-900 hover:text-black font-medium text-sm transition-colors duration-200 group/readmore font-sans focus-bangla rounded"
       >
         পড়ুন
         <svg class="w-4 h-4 ml-1 transform group-hover/readmore:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
