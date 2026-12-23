@@ -121,6 +121,11 @@ Route::get('/sitemap.xml', function () {
 
         $genres = \App\Models\Genre::select('slug', 'updated_at')->get();
 
+        $seriesList = \App\Models\Series::published()
+            ->select('slug', 'updated_at')
+            ->limit(500)
+            ->get();
+
         $items = [];
         $add = function (string $loc, ?string $lastmod = null, string $changefreq = 'weekly', string $priority = '0.7') use (&$items) {
             $locEsc = e($loc);
@@ -133,8 +138,13 @@ Route::get('/sitemap.xml', function () {
         $add("{$site}/about", $nowIso, 'monthly', '0.3');
         $add("{$site}/contact", $nowIso, 'monthly', '0.3');
         $add("{$site}/blog", $nowIso, 'daily', '0.8');
+        $add("{$site}/series", $nowIso, 'weekly', '0.7');
         $add("{$site}/books", $nowIso, 'weekly', '0.7');
         $add("{$site}/categories", $nowIso, 'weekly', '0.6');
+
+        foreach ($seriesList as $s) {
+            $add("{$site}/series/{$s->slug}", optional($s->updated_at)->toAtomString(), 'weekly', '0.7');
+        }
 
         foreach ($cats as $c) {
             $add("{$site}/category/{$c->slug}", optional($c->updated_at)->toAtomString(), 'weekly', '0.6');
