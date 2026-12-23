@@ -30,7 +30,7 @@ class AlapcharitaController extends Controller
                 'published_at' => optional($item->published_at)->toIso8601String(),
                 'published_human' => optional($item->published_at)->diffForHumans(),
                 'published_date' => optional($item->published_at)->format('d M Y, h:i A'),
-                'author_name' => $item->author?->name ?? ($profile?->pen_name ?: 'সফিক রহমান'),
+                'author_name' => $item->author->name ?? ($profile?->pen_name ?: 'সফিক রহমান'),
             ]);
 
         return Inertia::render('Alapcharita/Index', [
