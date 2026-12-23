@@ -24,11 +24,22 @@ export default {
         />
         <div
           v-else
-          class="w-full h-full bg-gradient-to-br from-amber-100 to-orange-100 flex items-center justify-center"
+          class="w-full h-full bg-gradient-to-br from-[#272320] via-[#1c1917] to-[#11100f] p-4 flex flex-col justify-between relative"
         >
-          <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
+          <div class="absolute inset-2.5 border border-stone-400/25 rounded-sm pointer-events-none"></div>
+          <span class="text-[9px] uppercase tracking-[0.2em] text-stone-400 font-sans text-center pt-2 relative z-10">
+            সফিক রহমান
+          </span>
+          <div class="my-auto text-center px-2 relative z-10">
+            <span class="block w-8 h-px bg-stone-400/40 mx-auto mb-3"></span>
+            <p class="font-serif text-sm sm:text-base font-bold text-stone-100 leading-snug line-clamp-4">
+              {{ book.title }}
+            </p>
+            <span class="block w-8 h-px bg-stone-400/40 mx-auto mt-3"></span>
+          </div>
+          <span class="text-[9px] tracking-[0.18em] text-stone-400/80 font-sans text-center pb-2 relative z-10">
+            অনার্য
+          </span>
         </div>
 
         <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-r from-black/20 to-transparent"></div>

@@ -179,10 +179,12 @@ export default {
               loading="lazy"
               decoding="async"
             />
-            <div v-else class="w-full h-full bg-gradient-to-br from-zinc-100 to-stone-200 grid place-items-center">
-              <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+            <div
+              v-else
+              class="w-full h-full bg-gradient-to-br from-stone-100 via-[#f6f1e7] to-stone-200/70 flex flex-col items-center justify-center p-5 text-center"
+            >
+              <span class="font-serif text-4xl font-bold text-stone-300 select-none leading-none mb-1">“</span>
+              <span class="w-6 h-px bg-stone-300"></span>
             </div>
           </div>
 

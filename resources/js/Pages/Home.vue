@@ -404,7 +404,7 @@ export default {
       <div v-if="leadPost" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <!-- Featured Lead Post -->
         <article class="lg:col-span-6 group flex flex-col overflow-hidden rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 transition-all duration-200">
-          <Link :href="`/lekha/${leadPost.slug}`" class="block aspect-[16/10] overflow-hidden bg-stone-100">
+          <Link :href="`/lekha/${leadPost.slug}`" class="block aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[320px] overflow-hidden bg-stone-100 relative">
             <img
               v-if="leadPost.cover_url"
               :src="leadPost.cover_url"
@@ -412,13 +412,15 @@ export default {
               class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               loading="lazy"
             />
-            <div v-else class="w-full h-full bg-gradient-to-br from-zinc-100 to-stone-200 flex items-center justify-center">
-              <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+            <div v-else class="w-full h-full bg-gradient-to-br from-stone-100 via-[#f6f1e7] to-stone-200/70 flex flex-col items-center justify-center p-8 text-center">
+              <span class="font-serif text-6xl sm:text-7xl font-bold text-stone-300 select-none leading-none mb-3">“</span>
+              <p class="font-serif text-lg sm:text-xl font-semibold text-stone-600 max-w-sm leading-relaxed line-clamp-3">
+                {{ leadPost.title }}
+              </p>
+              <span class="mt-4 w-10 h-px bg-stone-300"></span>
             </div>
           </Link>
-          <div class="p-5 sm:p-7 flex flex-col flex-1">
+          <div class="p-5 sm:p-7 flex flex-col shrink-0">
             <div class="flex items-center gap-2 mb-3 font-sans">
               <span class="px-2.5 py-0.5 rounded-full bg-zinc-900 text-white text-[11px] font-semibold">সর্বশেষ</span>
               <span v-if="leadPost.date" class="text-xs text-muted">{{ leadPost.date }}</span>
@@ -426,12 +428,12 @@ export default {
             <h3 class="heading-bangla text-xl sm:text-2xl font-bold text-ink mb-2.5 group-hover:underline leading-snug">
               <Link :href="`/lekha/${leadPost.slug}`">{{ leadPost.title }}</Link>
             </h3>
-            <p v-if="leadPost.excerpt" class="text-sm sm:text-[15px] text-muted leading-relaxed-bangla line-clamp-3 font-sans">
+            <p v-if="leadPost.excerpt" class="text-sm sm:text-[15px] text-muted leading-relaxed-bangla line-clamp-4 font-sans">
               {{ leadPost.excerpt }}
             </p>
             <Link
               :href="`/lekha/${leadPost.slug}`"
-              class="inline-flex items-center gap-1 mt-auto pt-5 text-sm font-semibold text-zinc-900 hover:text-black font-sans group/lead"
+              class="inline-flex items-center gap-1.5 mt-5 text-sm font-semibold text-zinc-900 hover:text-black font-sans group/lead self-start"
             >
               <span>সম্পূর্ণ পড়ুন</span>
               <svg class="w-4 h-4 transform group-hover/lead:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
