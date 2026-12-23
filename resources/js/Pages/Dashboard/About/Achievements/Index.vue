@@ -1,128 +1,193 @@
 <script setup>
-import { Link, useForm, Head } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import ConfirmModal from '@/Components/ConfirmModal.vue'
 
 defineOptions({ layout: AdminLayout })
 
-const props = defineProps({ achievements: { type: Array, default: () => [] } })
-
-const form = useForm({
-  title: '', year: '', description_md: '', icon: '', sort_order: 0,
+const props = defineProps({
+  achievements: { type: Array, default: () => [] },
 })
 
-const submit = () => {
-  form.post(route('dashboard.about.achievements.store'))
+const deleting = ref(null)
+const processing = ref(false)
+
+const years = computed(() => props.achievements.map(a => Number(a.year)).filter(y => !isNaN(y) && y > 0))
+const latestYear = computed(() => years.value.length ? Math.max(...years.value) : '—')
+const earliestYear = computed(() => years.value.length ? Math.min(...years.value) : '—')
+
+const confirmDelete = (item) => {
+  deleting.value = item
+}
+
+const executeDelete = () => {
+  if (!deleting.value) return
+  processing.value = true
+  router.delete(route('dashboard.about.achievements.destroy', deleting.value.id), {
+    preserveScroll: true,
+    onFinish: () => {
+      processing.value = false
+      deleting.value = null
+    },
+  })
 }
 </script>
 
 <template>
-  <Head title="Achievements Management" />
+  <Head title="Achievements" />
 
-  <!-- Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <div>
-      <h1 class="heading-bangla heading-bangla-2 text-gray-900">Achievements Management</h1>
-      <p class="text-muted text-sm mt-1">Showcase your accomplishments and milestones</p>
+  <div class="py-4 sm:py-6 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <nav class="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1.5">
+          <Link :href="route('dashboard')" class="hover:text-gray-900 transition-colors">Dashboard</Link>
+          <span>/</span>
+          <Link :href="route('dashboard.about.edit')" class="hover:text-gray-900 transition-colors">Author Profile</Link>
+          <span>/</span>
+          <span class="text-gray-900">Achievements</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Achievements</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Showcase awards, honors, and literary milestones.</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <Link
+          :href="route('dashboard.about.edit')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          Author Profile
+        </Link>
+        <Link
+          :href="route('dashboard.about.achievements.create')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-black text-white text-sm font-medium transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Add Achievement
+        </Link>
+      </div>
     </div>
-    <Link :href="route('dashboard.about.achievements.create')" class="btn-bangla btn-bangla-primary flex items-center gap-2">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-      Add New Achievement
-    </Link>
-  </div>
 
-  <!-- Flash -->
-  <div v-if="$page.props.flash?.success" class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3 mb-6">
-    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-      <svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    <!-- Flash -->
+    <div v-if="$page.props.flash?.success" class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-800 font-medium flex items-center gap-2.5">
+      <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+      <span>{{ $page.props.flash.success }}</span>
     </div>
-    <span class="text-green-800 font-medium">{{ $page.props.flash.success }}</span>
-  </div>
 
-  <!-- Stats -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-    <div class="card-bangla">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-900 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
         <div>
-          <p class="text-sm text-muted">Total Achievements</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.achievements.length }}</p>
+          <p class="text-xs font-medium text-gray-500">Total Achievements</p>
+          <p class="text-2xl font-bold text-gray-900 tracking-tight">{{ props.achievements.length }}</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-gray-500">Latest Year</p>
+          <p class="text-2xl font-bold text-gray-900 tracking-tight">{{ latestYear }}</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center gap-4">
+        <div class="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-gray-500">Earliest Year</p>
+          <p class="text-2xl font-bold text-gray-900 tracking-tight">{{ earliestYear }}</p>
         </div>
       </div>
     </div>
-    <div class="card-bangla">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-        </div>
-        <div>
-          <p class="text-sm text-muted">Latest Achievement</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.achievements.length ? Math.max(...props.achievements.map(a => a.year).filter(Boolean)) || '—' : '—' }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="card-bangla">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
-          <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <div>
-          <p class="text-sm text-muted">Earliest Achievement</p>
-          <p class="text-2xl font-bold text-gray-900">{{ props.achievements.length ? Math.min(...props.achievements.map(a => a.year).filter(Boolean)) || '—' : '—' }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Table -->
-  <div class="card-bangla overflow-hidden">
-    <div class="overflow-x-auto">
-      <table class="table-bangla">
-        <thead>
-          <tr>
-            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Achievement</th>
-            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Year</th>
-            <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="!props.achievements.length">
-            <td colspan="3" class="px-6 py-12 text-center">
-              <div class="flex flex-col items-center justify-center text-gray-500">
-                <svg class="w-16 h-16 mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <p class="text-lg font-semibold text-gray-900 mb-1">No achievements found</p>
-                <p class="text-sm text-muted">Get started by adding your first achievement</p>
-              </div>
-            </td>
-          </tr>
-          <tr v-for="a in props.achievements" :key="a.id" class="hover:bg-gray-50 transition-colors duration-150">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-zinc-100 flex items-center justify-center flex-shrink-0">
-                  <svg class="w-4 h-4 text-zinc-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    <!-- Table Card -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50/80">
+            <tr>
+              <th class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">Achievement</th>
+              <th class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">Year</th>
+              <th class="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500">Order</th>
+              <th class="px-5 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-gray-500">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 bg-white">
+            <tr v-if="!props.achievements.length">
+              <td colspan="4" class="px-6 py-14 text-center">
+                <div class="flex flex-col items-center justify-center">
+                  <div class="w-12 h-12 rounded-xl bg-gray-100 text-gray-400 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  </div>
+                  <p class="text-sm font-semibold text-gray-900">No achievements yet</p>
+                  <p class="text-xs text-gray-500 mt-1">Add awards, recognitions, or key milestones to display on your profile.</p>
                 </div>
-                <div>
-                  <span class="text-gray-900 font-semibold block">{{ a.title }}</span>
-                  <p v-if="a.description_md || a.description" class="text-sm text-muted mt-1">{{ (a.description_md || a.description).substring(0, 100) }}{{ (a.description_md || a.description).length > 100 ? '...' : '' }}</p>
+              </td>
+            </tr>
+            <tr v-for="a in props.achievements" :key="a.id" class="hover:bg-gray-50/60 transition-colors">
+              <td class="px-5 py-4">
+                <div class="flex items-start gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0 text-sm">
+                    <span v-if="a.icon && !a.icon.startsWith('bi-')">{{ a.icon }}</span>
+                    <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <Link :href="route('dashboard.about.achievements.edit', a.id)" class="text-sm font-semibold text-gray-900 hover:underline">
+                      {{ a.title }}
+                    </Link>
+                    <p v-if="a.description_md || a.description" class="text-xs text-gray-500 mt-0.5 line-clamp-2 max-w-xl">
+                      {{ (a.description_md || a.description).slice(0, 120) }}{{ (a.description_md || a.description).length > 120 ? '…' : '' }}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </td>
-            <td class="px-6 py-4">
-              <span v-if="a.year" class="badge-bangla badge-bangla-secondary">{{ a.year }}</span>
-              <span v-else class="text-gray-400">—</span>
-            </td>
-            <td class="px-6 py-4">
-              <div class="flex justify-end gap-2">
-                <Link :href="route('dashboard.about.achievements.edit', a.id)" class="btn-bangla btn-bangla-ghost text-sm flex items-center gap-1">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                  Edit
-                </Link>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span v-if="a.year" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800 border border-zinc-200">
+                  {{ a.year }}
+                </span>
+                <span v-else class="text-xs text-gray-400">—</span>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap text-xs text-gray-600 tabular-nums">
+                {{ a.sort_order ?? 0 }}
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1.5">
+                  <Link
+                    :href="route('dashboard.about.achievements.edit', a.id)"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    @click="confirmDelete(a)"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 transition-colors"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
+
+  <ConfirmModal
+    :show="Boolean(deleting)"
+    title="Delete Achievement"
+    :message="`Are you sure you want to delete &quot;${deleting?.title || ''}&quot;? This action cannot be undone.`"
+    confirm-text="Delete"
+    :processing="processing"
+    @cancel="deleting = null"
+    @confirm="executeDelete"
+  />
 </template>

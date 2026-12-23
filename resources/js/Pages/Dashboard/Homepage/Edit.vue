@@ -1,32 +1,45 @@
-<!-- resources/js/Pages/Dashboard/Homepage/Edit.vue -->
 <script setup>
 import AdminLayout from '@/Layouts/AdminLayout.vue'
-import { Head, useForm, router } from '@inertiajs/vue3'
+import MarkdownEditor from '@/Components/MarkdownEditor.vue'
+import { Head, Link, useForm, router } from '@inertiajs/vue3'
+import { onBeforeUnmount, ref } from 'vue'
+
 defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
   banners: { type: Array, default: () => [] },
-  author:  { type: Object, default: () => ({ name:'', bio:'', photo_url:null }) },
+  author: { type: Object, default: () => ({ name: '', bio: '', photo_url: null }) },
 })
 
 /* =========================
    BANNERS
    ========================= */
-const bannerForm = useForm({ title:'', link:'', image:null })
+const bannerForm = useForm({ title: '', link: '', image: null })
+const bannerPreview = ref(null)
+
+const onBannerImageChange = (e) => {
+  const file = e.target.files?.[0] ?? null
+  bannerForm.image = file
+  if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
+  bannerPreview.value = file ? URL.createObjectURL(file) : null
+}
 
 const addBanner = () => {
   bannerForm.post('/dashboard/homepage/banners', {
     forceFormData: true,
     preserveScroll: true,
     onSuccess: () => {
-      bannerForm.reset('title','link','image')
-    }
+      bannerForm.reset('title', 'link', 'image')
+      if (bannerPreview.value) {
+        URL.revokeObjectURL(bannerPreview.value)
+        bannerPreview.value = null
+      }
+    },
   })
 }
 
 const updateBanner = (id, payload) => {
-  const form = useForm(payload)
-  form.put(`/dashboard/homepage/banners/${id}`, { preserveScroll: true })
+  useForm(payload).put(`/dashboard/homepage/banners/${id}`, { preserveScroll: true })
 }
 
 const toggleBanner = (id, isActive) => {
@@ -34,7 +47,7 @@ const toggleBanner = (id, isActive) => {
 }
 
 const deleteBanner = (id) => {
-  if (!confirm('Delete banner?')) return
+  if (!confirm('Delete this banner?')) return
   router.delete(`/dashboard/homepage/banners/${id}`, { preserveScroll: true })
 }
 
@@ -42,347 +55,317 @@ const move = (idx, dir) => {
   const arr = [...props.banners]
   const j = dir === 'up' ? idx - 1 : idx + 1
   if (j < 0 || j >= arr.length) return
-  const tmp = arr[idx]; arr[idx] = arr[j]; arr[j] = tmp
+  const tmp = arr[idx]
+  arr[idx] = arr[j]
+  arr[j] = tmp
   const payload = arr.map((b, i) => ({ id: b.id, sort_order: i }))
   useForm({ items: payload }).post('/dashboard/homepage/banners/sort', { preserveScroll: true })
 }
 
 /* =========================
-   AUTHOR
+   AUTHOR CARD
    ========================= */
 const authorForm = useForm({
-  name:  props.author?.name || '',
-  bio:   props.author?.bio || '',
-  photo: null
+  name: props.author?.name || '',
+  bio: props.author?.bio || '',
+  photo: null,
 })
+const authorPreview = ref(null)
+
+const onAuthorPhotoChange = (e) => {
+  const file = e.target.files?.[0] ?? null
+  authorForm.photo = file
+  if (authorPreview.value) URL.revokeObjectURL(authorPreview.value)
+  authorPreview.value = file ? URL.createObjectURL(file) : null
+}
 
 const saveAuthor = () => {
   authorForm
-    .transform(d => ({ ...d, _method: 'PUT' }))
+    .transform((d) => ({ ...d, _method: 'PUT' }))
     .post('/dashboard/homepage/author', {
       forceFormData: true,
       preserveScroll: true,
+      onSuccess: () => {
+        authorForm.photo = null
+        if (authorPreview.value) {
+          URL.revokeObjectURL(authorPreview.value)
+          authorPreview.value = null
+        }
+      },
     })
 }
 
 const removeAuthorPhoto = () => {
+  if (!confirm('Remove author photo?')) return
   router.delete('/dashboard/homepage/author/photo', { preserveScroll: true })
 }
+
+onBeforeUnmount(() => {
+  if (bannerPreview.value) URL.revokeObjectURL(bannerPreview.value)
+  if (authorPreview.value) URL.revokeObjectURL(authorPreview.value)
+})
 </script>
 
 <template>
-  <div>
+  <div class="py-4 sm:py-6 space-y-6">
     <Head title="Homepage Content Management" />
-    
-    <!-- ✅ Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
-      <div class="mb-4 sm:mb-0">
-        <h1 class="text-2xl font-bold text-gray-900">Homepage Content</h1>
-        <p class="text-gray-600 mt-1">Manage homepage banners and author information</p>
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-1">
+          <Link href="/dashboard" class="hover:text-zinc-900">Dashboard</Link>
+          <span>/</span>
+          <span class="text-zinc-900 font-medium">Homepage</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Homepage Content</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Manage hero carousel banners and the featured author card.</p>
       </div>
+      <a
+        href="/"
+        target="_blank"
+        rel="noopener"
+        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors self-start sm:self-auto"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+        View Homepage
+      </a>
     </div>
 
-    <!-- ✅ Flash Message -->
+    <!-- Flash -->
     <div
       v-if="$page.props.flash?.success"
-      class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4"
+      class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-800 font-medium"
     >
-      <div class="flex items-center">
-        <svg class="w-5 h-5 text-green-600 mr-3" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-        </svg>
-        <span class="text-green-800 font-medium">{{ $page.props.flash.success }}</span>
-      </div>
+      {{ $page.props.flash.success }}
     </div>
 
-    <!-- ✅ Banners Section -->
-    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden mb-8">
-      <div class="p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-lg font-semibold text-gray-900">Hero Banners</h2>
-            <p class="text-gray-600 mt-1">Manage your homepage banner carousel (Max 5)</p>
-          </div>
-          <div class="bg-zinc-100 text-zinc-900 px-3 py-1 rounded-full text-sm font-medium">
-            {{ banners?.length || 0 }}/5 Banners
-          </div>
+    <!-- Banners Section -->
+    <section id="banners" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-gray-900">Hero Banners</h2>
+          <p class="text-xs text-gray-500 mt-0.5">Recommended 16:9 ratio • Auto-compressed to WebP</p>
         </div>
+        <span class="px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-800 text-xs font-semibold">
+          {{ banners?.length || 0 }} / 5
+        </span>
+      </div>
 
-        <!-- ✅ Add Banner Form -->
-        <form class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6 p-4 bg-gray-50 rounded-lg" @submit.prevent="addBanner" enctype="multipart/form-data">
+      <div class="p-5 space-y-5">
+        <!-- Add Banner Form -->
+        <form class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 bg-gray-50/80 border border-gray-200 rounded-xl" @submit.prevent="addBanner">
           <div class="md:col-span-3">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Title</label>
-            <input 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
+            <label class="block text-xs font-medium text-gray-700 mb-1">Title (Optional)</label>
+            <input
               v-model="bannerForm.title"
+              type="text"
               placeholder="Banner title"
-            >
-            <div v-if="bannerForm.errors.title" class="text-red-600 text-sm mt-1">{{ bannerForm.errors.title }}</div>
+              class="w-full border border-gray-300 bg-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
+            />
+            <p v-if="bannerForm.errors.title" class="text-xs text-red-600 mt-1">{{ bannerForm.errors.title }}</p>
           </div>
+
           <div class="md:col-span-4">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Link (Optional)</label>
-            <input 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
-              v-model="bannerForm.link" 
-              placeholder="/article/slug or https://..."
-            >
-            <div v-if="bannerForm.errors.link" class="text-red-600 text-sm mt-1">{{ bannerForm.errors.link }}</div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Link (Optional)</label>
+            <input
+              v-model="bannerForm.link"
+              type="text"
+              placeholder="https://... or /books"
+              class="w-full border border-gray-300 bg-white rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
+            />
+            <p v-if="bannerForm.errors.link" class="text-xs text-red-600 mt-1">{{ bannerForm.errors.link }}</p>
           </div>
+
           <div class="md:col-span-3">
-            <label class="block text-sm font-medium text-gray-700 mb-2">Image (16:9 ratio)</label>
-            <input 
-              type="file" 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100 transition-colors duration-200"
-              @change="e=>bannerForm.image=e.target.files?.[0] ?? null"
+            <label class="block text-xs font-medium text-gray-700 mb-1">Image *</label>
+            <input
+              type="file"
               accept="image/*"
-            >
-            <div v-if="bannerForm.errors.image" class="text-red-600 text-sm mt-1">{{ bannerForm.errors.image }}</div>
+              class="w-full border border-gray-300 bg-white rounded-lg px-2 py-1.5 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-zinc-100 file:text-zinc-900 file:font-medium hover:file:bg-zinc-200"
+              @change="onBannerImageChange"
+            />
+            <p v-if="bannerForm.errors.image" class="text-xs text-red-600 mt-1">{{ bannerForm.errors.image }}</p>
           </div>
+
           <div class="md:col-span-2 flex items-end">
-            <button 
-              class="w-full inline-flex items-center justify-center px-4 py-2 bg-zinc-900 text-white font-medium rounded-lg hover:bg-black focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            <button
+              type="submit"
               :disabled="bannerForm.processing"
+              class="w-full py-2 px-4 rounded-lg bg-zinc-900 hover:bg-black text-white text-sm font-medium transition-colors disabled:opacity-50"
             >
-              <svg v-if="bannerForm.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              <svg v-else class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-              </svg>
-              {{ bannerForm.processing ? 'Adding...' : 'Add Banner' }}
+              {{ bannerForm.processing ? 'Adding…' : '+ Add Banner' }}
             </button>
+          </div>
+
+          <div v-if="bannerPreview" class="md:col-span-12">
+            <img :src="bannerPreview" alt="Preview" class="h-24 rounded-lg border border-gray-200 object-cover" />
           </div>
         </form>
 
-        <!-- ✅ Banners Table -->
-        <div v-if="banners?.length" class="overflow-hidden rounded-lg border border-gray-200">
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-              <thead class="bg-gray-50">
-                <tr>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Image</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Link</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
-                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                </tr>
-              </thead>
-              <tbody class="bg-white divide-y divide-gray-200">
-                <tr v-for="(b, i) in banners" :key="b.id" class="hover:bg-gray-50 transition-colors duration-150">
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <img 
-                      :src="b.image_url" 
-                      class="rounded-lg shadow-sm border border-gray-200"
-                      style="width:120px; aspect-ratio:16/9; object-fit:cover;"
-                      :alt="b.title"
+        <!-- Banners Table -->
+        <div v-if="banners?.length" class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="min-w-full divide-y divide-gray-100 text-sm">
+            <thead class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              <tr>
+                <th class="px-4 py-3 text-left">Preview</th>
+                <th class="px-4 py-3 text-left">Title</th>
+                <th class="px-4 py-3 text-left">Link</th>
+                <th class="px-4 py-3 text-left">Active</th>
+                <th class="px-4 py-3 text-left">Order</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 bg-white">
+              <tr v-for="(b, i) in banners" :key="b.id" class="hover:bg-gray-50/60">
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <img
+                    :src="b.image_url"
+                    :alt="b.title || 'Banner'"
+                    class="w-28 aspect-video object-cover rounded-lg border border-gray-200"
+                  />
+                </td>
+                <td class="px-4 py-3">
+                  <input
+                    :value="b.title"
+                    placeholder="No title"
+                    class="w-full min-w-[140px] border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
+                    @change="(e) => updateBanner(b.id, { title: e.target.value })"
+                  />
+                </td>
+                <td class="px-4 py-3">
+                  <input
+                    :value="b.link"
+                    placeholder="No link"
+                    class="w-full min-w-[160px] border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
+                    @change="(e) => updateBanner(b.id, { link: e.target.value })"
+                  />
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      class="sr-only peer"
+                      :checked="b.is_active"
+                      @change="(e) => toggleBanner(b.id, e.target.checked)"
+                    />
+                    <div class="w-10 h-5 bg-gray-200 rounded-full peer peer-checked:bg-zinc-900 peer-focus:ring-2 peer-focus:ring-zinc-900/20 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                  </label>
+                </td>
+                <td class="px-4 py-3 whitespace-nowrap">
+                  <div class="inline-flex gap-1">
+                    <button
+                      type="button"
+                      :disabled="i === 0"
+                      class="p-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 disabled:opacity-30"
+                      title="Move up"
+                      @click="move(i, 'up')"
                     >
-                  </td>
-                  <td class="px-6 py-4">
-                    <input 
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
-                      :value="b.title" 
-                      @change="e=>updateBanner(b.id,{title:e.target.value})"
-                    >
-                  </td>
-                  <td class="px-6 py-4">
-                    <input 
-                      class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
-                      :value="b.link" 
-                      @change="e=>updateBanner(b.id,{link:e.target.value})"
-                    >
-                  </td>
-                  <td class="px-6 py-4">
-                    <label class="relative inline-flex items-center cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        class="sr-only peer" 
-                        :checked="b.is_active" 
-                        @change="e=>toggleBanner(b.id, e.target.checked)"
-                      >
-                      <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-zinc-900"></div>
-                      <span class="ml-3 text-sm text-gray-600">
-                        {{ b.is_active ? 'Active' : 'Inactive' }}
-                      </span>
-                    </label>
-                  </td>
-                  <td class="px-6 py-4">
-                    <div class="flex space-x-1">
-                      <button 
-                        type="button"
-                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                        @click="move(i,'up')"
-                        :disabled="i === 0"
-                        title="Move up"
-                        aria-label="Move banner up"
-                      >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
-                        </svg>
-                      </button>
-                      <button 
-                        type="button"
-                        class="inline-flex items-center p-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                        @click="move(i,'down')"
-                        :disabled="i === banners.length - 1"
-                        title="Move down"
-                        aria-label="Move banner down"
-                      >
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                  <td class="px-6 py-4">
-                    <button 
-                      class="inline-flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors duration-200"
-                      @click="deleteBanner(b.id)"
-                    >
-                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
                       </svg>
-                      Delete
                     </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- ✅ Empty State -->
-        <div v-else class="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-          </svg>
-          <h3 class="mt-4 text-sm font-medium text-gray-900">No banners</h3>
-          <p class="mt-1 text-sm text-gray-500">Get started by adding your first banner.</p>
-        </div>
-
-        <!-- ✅ Help Text -->
-        <div class="mt-4 p-4 bg-zinc-100 border border-zinc-200 rounded-lg">
-          <div class="flex">
-            <svg class="w-5 h-5 text-zinc-900 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-            </svg>
-            <div>
-              <p class="text-sm text-black">
-                All images are stored in local storage (public disk). Maintaining 16:9 ratio will make the carousel look good. Maximum 5 banners can be added.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ✅ Author Section -->
-    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-      <div class="p-4 sm:p-6">
-        <h2 class="text-lg font-semibold text-gray-900 mb-6">Author Information</h2>
-        
-        <form class="space-y-6" @submit.prevent="saveAuthor" enctype="multipart/form-data">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:p-6">
-            <!-- Name -->
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
-              <input 
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
-                v-model="authorForm.name"
-                placeholder="Author's full name"
-              >
-              <div v-if="authorForm.errors.name" class="text-red-600 text-sm mt-1">{{ authorForm.errors.name }}</div>
-            </div>
-            
-            <!-- Photo -->
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-2">Profile Photo</label>
-              <input 
-                type="file" 
-                class="w-full border border-gray-300 rounded-lg px-3 py-2.5 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-zinc-100 file:text-zinc-900 hover:file:bg-zinc-100 transition-colors duration-200"
-                @change="e=>authorForm.photo=e.target.files?.[0] ?? null"
-                accept="image/*"
-              >
-              <div v-if="authorForm.errors.photo" class="text-red-600 text-sm mt-1">{{ authorForm.errors.photo }}</div>
-
-              <!-- Current Photo Preview -->
-              <div v-if="props.author?.photo_url" class="mt-3">
-                <p class="text-sm text-gray-600 mb-2">Current photo:</p>
-                <img 
-                  :src="props.author.photo_url" 
-                  class="rounded-lg shadow-sm border border-gray-200"
-                  style="height:120px; aspect-ratio:1/1; object-fit:cover;"
-                  alt="Current profile photo"
-                >
-                <div class="mt-2">
-                  <button type="button" class="inline-flex items-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors duration-200" @click="removeAuthorPhoto">
-                    Remove Photo
+                    <button
+                      type="button"
+                      :disabled="i === banners.length - 1"
+                      class="p-1.5 rounded-md border border-gray-200 text-gray-600 hover:bg-gray-100 disabled:opacity-30"
+                      title="Move down"
+                      @click="move(i, 'down')"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    class="px-2.5 py-1 rounded-md text-xs font-medium text-red-600 border border-red-200 hover:bg-red-50"
+                    @click="deleteBanner(b.id)"
+                  >
+                    Delete
                   </button>
-                </div>
-              </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-else class="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-300 text-sm text-gray-500">
+          No banners added yet. Upload your first banner above.
+        </div>
+      </div>
+    </section>
+
+    <!-- Author Card Section -->
+    <section id="author" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h2 class="text-base font-semibold text-gray-900">Featured Author Card</h2>
+        <p class="text-xs text-gray-500 mt-0.5">Shown in the author section on your homepage.</p>
+      </div>
+
+      <form class="p-5 space-y-5" @submit.prevent="saveAuthor">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div class="md:col-span-4 space-y-3">
+            <label class="block text-xs font-medium text-gray-700">Author Photo</label>
+            <div v-if="authorPreview || props.author?.photo_url" class="relative w-36 h-36 rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
+              <img :src="authorPreview || props.author.photo_url" alt="Author photo" class="w-full h-full object-cover" />
+              <button
+                v-if="!authorPreview && props.author?.photo_url"
+                type="button"
+                class="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-600/90 text-white text-[11px] hover:bg-red-700"
+                @click="removeAuthorPhoto"
+              >
+                Remove
+              </button>
+            </div>
+            <input
+              type="file"
+              accept="image/*"
+              class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-zinc-100 file:text-zinc-900 file:font-medium hover:file:bg-zinc-200"
+              @change="onAuthorPhotoChange"
+            />
+            <p v-if="authorForm.errors.photo" class="text-xs text-red-600">{{ authorForm.errors.photo }}</p>
+          </div>
+
+          <div class="md:col-span-8 space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1">Display Name *</label>
+              <input
+                v-model="authorForm.name"
+                type="text"
+                placeholder="সফিক রহমান (Shofiq Rahman)"
+                class="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900"
+              />
+              <p v-if="authorForm.errors.name" class="text-xs text-red-600 mt-1">{{ authorForm.errors.name }}</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-gray-700 mb-1.5">Short Bio</label>
+              <MarkdownEditor
+                id="home-author-bio"
+                v-model="authorForm.bio"
+                min-height="200px"
+                placeholder="Write a concise homepage bio…"
+              />
+              <p v-if="authorForm.errors.bio" class="text-xs text-red-600 mt-1">{{ authorForm.errors.bio }}</p>
             </div>
           </div>
-          
-          <!-- Bio -->
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Bio (Markdown Supported)</label>
-            <textarea 
-              rows="6" 
-              class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900 transition-colors duration-200"
-              v-model="authorForm.bio" 
-              placeholder="Write about the author..."
-            ></textarea>
-            <div v-if="authorForm.errors.bio" class="text-red-600 text-sm mt-1">{{ authorForm.errors.bio }}</div>
-            <p class="text-sm text-gray-500 mt-2">
-              Markdown formatting is supported. You can use links, bold, italic, etc.
-            </p>
-          </div>
-          
-          <!-- ✅ Submit Button -->
-          <div class="flex justify-end pt-6 border-t border-gray-200">
-            <button 
-              class="inline-flex items-center px-6 py-3 bg-zinc-900 text-white font-medium rounded-lg hover:bg-black focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="authorForm.processing"
-            >
-              <svg v-if="authorForm.processing" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              <svg v-else class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-              </svg>
-              {{ authorForm.processing ? 'Saving...' : 'Save Author Information' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        <div class="pt-4 border-t border-gray-100 flex justify-end">
+          <button
+            type="submit"
+            :disabled="authorForm.processing"
+            class="px-6 py-2.5 rounded-lg bg-zinc-900 hover:bg-black text-white text-sm font-medium transition-colors disabled:opacity-50"
+          >
+            {{ authorForm.processing ? 'Saving…' : 'Save Author Information' }}
+          </button>
+        </div>
+      </form>
+    </section>
   </div>
 </template>
-
-<style scoped>
-/* Custom scrollbar for table */
-.overflow-x-auto {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 #f1f5f9;
-}
-
-.overflow-x-auto::-webkit-scrollbar {
-  height: 8px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 4px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-</style>

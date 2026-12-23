@@ -56,12 +56,17 @@ export default {
 <template>
   <Head title="Purchase Link Analytics" />
 
-  <div class="space-y-6">
+  <div class="py-4 sm:py-6 space-y-6">
     <!-- Header & Range Switcher -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">Purchase Link Analytics</h1>
-        <p class="text-sm text-gray-500 mt-1">
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-1">
+          <Link href="/dashboard" class="hover:text-zinc-900">Dashboard</Link>
+          <span>/</span>
+          <span class="text-zinc-900 font-medium">Analytics</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Purchase Link Analytics</h1>
+        <p class="text-sm text-gray-500 mt-0.5">
           Track outbound clicks on book purchase links, top retailers, and traffic sources.
         </p>
       </div>

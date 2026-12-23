@@ -19,10 +19,21 @@ const submit = () => {
 <template>
   <Head title="Create Series" />
 
-  <div class="max-w-2xl space-y-6">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900">Create Series</h1>
-      <Link href="/dashboard/series" class="text-sm text-gray-600 hover:text-gray-900">← Back</Link>
+  <div class="py-4 sm:py-6 max-w-2xl space-y-6">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-1">
+          <Link href="/dashboard" class="hover:text-zinc-900">Dashboard</Link>
+          <span>/</span>
+          <Link href="/dashboard/series" class="hover:text-zinc-900">Series</Link>
+          <span>/</span>
+          <span class="text-zinc-900 font-medium">Create</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Create Series</h1>
+      </div>
+      <Link href="/dashboard/series" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+        ← Back
+      </Link>
     </div>
 
     <form @submit.prevent="submit" class="bg-white border border-gray-200 rounded-xl p-6 space-y-5">

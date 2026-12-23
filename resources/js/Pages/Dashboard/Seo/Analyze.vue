@@ -1,6 +1,6 @@
 <script setup>
-import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { Head, Link } from '@inertiajs/vue3'
+import AdminLayout from '@/Layouts/AdminLayout.vue'
 
 defineOptions({ layout: AdminLayout })
 
@@ -8,65 +8,74 @@ defineProps({
   missingMetaPosts: { type: Array, default: () => [] },
   missingMetaBooks: { type: Array, default: () => [] },
   shortPosts: { type: Array, default: () => [] },
-  stats: { type: Object, default: () => ({ totalPosts: 0, totalBooks: 0, goodMetaPosts: 0, goodMetaBooks: 0 }) },
+  stats: {
+    type: Object,
+    default: () => ({ totalPosts: 0, totalBooks: 0, goodMetaPosts: 0, goodMetaBooks: 0 }),
+  },
 })
 </script>
 
 <template>
   <Head title="SEO Analysis" />
-  <div class="space-y-8">
-    <div class="flex items-center justify-between">
+
+  <div class="py-4 sm:py-6 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900 heading-bangla">SEO Analysis</h1>
-        <p class="text-muted text-sm mt-1">Overview of your site's SEO health</p>
+        <nav class="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1.5">
+          <Link :href="route('dashboard')" class="hover:text-gray-900 transition-colors">Dashboard</Link>
+          <span>/</span>
+          <Link href="/dashboard/seo" class="hover:text-gray-900 transition-colors">SEO Manager</Link>
+          <span>/</span>
+          <span class="text-gray-900">Analyze</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">SEO Analysis</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Identify missing metadata and short posts across published content.</p>
       </div>
-      <Link href="/dashboard/seo" class="btn-bangla btn-bangla-primary flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        SEO Settings
+      <Link
+        href="/dashboard/seo"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shrink-0"
+      >
+        ← SEO Settings
       </Link>
     </div>
 
-    <!-- Stats Cards -->
+    <!-- Stats -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-        <p class="text-xs text-gray-500 font-sans">Total Posts</p>
-        <p class="text-3xl font-bold text-gray-900 mt-1">{{ stats.totalPosts }}</p>
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4">
+        <p class="text-xs font-medium text-gray-500">Total Posts</p>
+        <p class="text-2xl font-bold text-gray-900 tracking-tight mt-1">{{ stats.totalPosts }}</p>
       </div>
-      <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-        <p class="text-xs text-gray-500 font-sans">Total Books</p>
-        <p class="text-3xl font-bold text-gray-900 mt-1">{{ stats.totalBooks }}</p>
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4">
+        <p class="text-xs font-medium text-gray-500">Total Books</p>
+        <p class="text-2xl font-bold text-gray-900 tracking-tight mt-1">{{ stats.totalBooks }}</p>
       </div>
-      <div class="bg-green-50 rounded-xl border border-green-200 p-4 shadow-sm">
-        <p class="text-xs text-green-600 font-sans font-medium">Posts with Meta</p>
-        <p class="text-3xl font-bold text-green-900 mt-1">{{ stats.goodMetaPosts }}</p>
+      <div class="bg-white rounded-xl border border-emerald-200 shadow-sm px-5 py-4">
+        <p class="text-xs font-medium text-emerald-700">Posts with Meta</p>
+        <p class="text-2xl font-bold text-emerald-900 tracking-tight mt-1">{{ stats.goodMetaPosts }}</p>
       </div>
-      <div class="bg-green-50 rounded-xl border border-green-200 p-4 shadow-sm">
-        <p class="text-xs text-green-600 font-sans font-medium">Books with Meta</p>
-        <p class="text-3xl font-bold text-green-900 mt-1">{{ stats.goodMetaBooks }}</p>
+      <div class="bg-white rounded-xl border border-emerald-200 shadow-sm px-5 py-4">
+        <p class="text-xs font-medium text-emerald-700">Books with Meta</p>
+        <p class="text-2xl font-bold text-emerald-900 tracking-tight mt-1">{{ stats.goodMetaBooks }}</p>
       </div>
     </div>
 
     <!-- Missing Meta: Posts -->
     <div v-if="missingMetaPosts.length" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-red-50 flex items-center gap-3">
-        <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-        </svg>
+      <div class="px-5 py-3.5 border-b border-red-100 bg-red-50/70 flex items-center justify-between">
         <div>
-          <h3 class="font-semibold text-red-800">Posts Missing SEO Metadata</h3>
-          <p class="text-xs text-red-600">These published posts have empty meta title or description</p>
+          <h2 class="text-sm font-semibold text-red-900">Posts Missing SEO Metadata</h2>
+          <p class="text-xs text-red-700 mt-0.5">Published posts with empty meta title or description.</p>
         </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">{{ missingMetaPosts.length }}</span>
       </div>
       <div class="divide-y divide-gray-100">
-        <div v-for="p in missingMetaPosts" :key="p.id" class="px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div class="min-w-0 flex-1">
+        <div v-for="p in missingMetaPosts" :key="p.id" class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-gray-50/60">
+          <div class="min-w-0">
             <p class="text-sm font-medium text-gray-900 truncate">{{ p.title }}</p>
-            <p class="text-xs text-gray-500">/lekha/{{ p.slug }}</p>
+            <p class="text-xs text-gray-500 font-mono truncate">/lekha/{{ p.slug }}</p>
           </div>
-          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
+          <Link :href="`/dashboard/posts/${p.id}/edit`" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 shrink-0">
             Edit
           </Link>
         </div>
@@ -75,22 +84,20 @@ defineProps({
 
     <!-- Missing Meta: Books -->
     <div v-if="missingMetaBooks.length" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-red-50 flex items-center gap-3">
-        <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-        </svg>
+      <div class="px-5 py-3.5 border-b border-red-100 bg-red-50/70 flex items-center justify-between">
         <div>
-          <h3 class="font-semibold text-red-800">Books Missing SEO Metadata</h3>
-          <p class="text-xs text-red-600">These published books have empty meta title or description</p>
+          <h2 class="text-sm font-semibold text-red-900">Books Missing SEO Metadata</h2>
+          <p class="text-xs text-red-700 mt-0.5">Published books with empty meta title or description.</p>
         </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">{{ missingMetaBooks.length }}</span>
       </div>
       <div class="divide-y divide-gray-100">
-        <div v-for="b in missingMetaBooks" :key="b.id" class="px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div class="min-w-0 flex-1">
+        <div v-for="b in missingMetaBooks" :key="b.id" class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-gray-50/60">
+          <div class="min-w-0">
             <p class="text-sm font-medium text-gray-900 truncate">{{ b.title }}</p>
-            <p class="text-xs text-gray-500">/books/{{ b.slug }}</p>
+            <p class="text-xs text-gray-500 font-mono truncate">/books/{{ b.slug }}</p>
           </div>
-          <Link :href="`/dashboard/books/${b.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
+          <Link :href="`/dashboard/books/${b.id}/edit`" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 shrink-0">
             Edit
           </Link>
         </div>
@@ -99,22 +106,20 @@ defineProps({
 
     <!-- Short Content -->
     <div v-if="shortPosts.length" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <div class="px-4 sm:px-6 py-4 border-b border-gray-100 bg-yellow-50 flex items-center gap-3">
-        <svg class="w-5 h-5 text-yellow-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
+      <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between">
         <div>
-          <h3 class="font-semibold text-yellow-800">Thin Content</h3>
-          <p class="text-xs text-yellow-600">Posts with very short body text (&lt;300 chars) - may rank poorly</p>
+          <h2 class="text-sm font-semibold text-amber-900">Thin Content</h2>
+          <p class="text-xs text-amber-700 mt-0.5">Posts with fewer than 300 characters of body text.</p>
         </div>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">{{ shortPosts.length }}</span>
       </div>
       <div class="divide-y divide-gray-100">
-        <div v-for="p in shortPosts" :key="p.id" class="px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div class="min-w-0 flex-1">
+        <div v-for="p in shortPosts" :key="p.id" class="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-gray-50/60">
+          <div class="min-w-0">
             <p class="text-sm font-medium text-gray-900 truncate">{{ p.title }}</p>
-            <p class="text-xs text-gray-500">/lekha/{{ p.slug }}</p>
+            <p class="text-xs text-gray-500 font-mono truncate">/lekha/{{ p.slug }}</p>
           </div>
-          <Link :href="`/dashboard/posts/${p.id}/edit`" class="btn-bangla btn-bangla-sm btn-bangla-ghost text-zinc-900 shrink-0 ml-3">
+          <Link :href="`/dashboard/posts/${p.id}/edit`" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 shrink-0">
             Edit
           </Link>
         </div>
@@ -122,12 +127,15 @@ defineProps({
     </div>
 
     <!-- All Good -->
-    <div v-if="!missingMetaPosts.length && !missingMetaBooks.length && !shortPosts.length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
-      <svg class="w-16 h-16 text-green-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-      </svg>
-      <h3 class="text-lg font-semibold text-gray-900 mb-1">Looking Good!</h3>
-      <p class="text-sm text-muted">All published content has proper SEO metadata set.</p>
+    <div
+      v-if="!missingMetaPosts.length && !missingMetaBooks.length && !shortPosts.length"
+      class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center"
+    >
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h3 class="text-base font-semibold text-gray-900">Everything looks healthy</h3>
+      <p class="text-sm text-gray-500 mt-1">All published posts and books have SEO metadata configured.</p>
     </div>
   </div>
 </template>

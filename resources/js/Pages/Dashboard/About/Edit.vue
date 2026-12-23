@@ -1,21 +1,28 @@
 <script setup>
+import { onBeforeUnmount, ref } from 'vue'
 import { Head, useForm, Link } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import MarkdownEditor from '@/Components/MarkdownEditor.vue'
 
 defineOptions({ layout: AdminLayout })
 
 const props = defineProps({
-  profile: {
-    type: Object,
-    default: null,
-  },
+  profile: { type: Object, default: null },
 })
 
 const profileData = props.profile ?? {
-  name: '', pen_name: '', date_of_birth: '', location: '', email_public: '',
-  website: '', bio_md: '', achievements_summary_md: '',
+  name: '',
+  pen_name: '',
+  date_of_birth: '',
+  location: '',
+  email_public: '',
+  website: '',
+  bio_md: '',
+  achievements_summary_md: '',
   social_links: { facebook: '', twitter: '', youtube: '', instagram: '' },
-  is_active: true, avatar_url: null, cover_url: null,
+  is_active: true,
+  avatar_url: null,
+  cover_url: null,
 }
 
 const form = useForm({
@@ -27,207 +34,216 @@ const form = useForm({
   website: profileData.website ?? '',
   bio_md: profileData.bio_md ?? '',
   achievements_summary_md: profileData.achievements_summary_md ?? '',
-  social_links: profileData.social_links ?? { facebook:'', twitter:'', youtube:'', instagram:'' },
+  social_links: profileData.social_links ?? { facebook: '', twitter: '', youtube: '', instagram: '' },
   is_active: profileData.is_active ?? true,
-  avatar: null, cover: null,
+  avatar: null,
+  cover: null,
 })
+
+const avatarPreview = ref(null)
+const coverPreview = ref(null)
+
+const onAvatarChange = (e) => {
+  const file = e.target.files?.[0] ?? null
+  form.avatar = file
+  if (avatarPreview.value) URL.revokeObjectURL(avatarPreview.value)
+  avatarPreview.value = file ? URL.createObjectURL(file) : null
+}
+
+const onCoverChange = (e) => {
+  const file = e.target.files?.[0] ?? null
+  form.cover = file
+  if (coverPreview.value) URL.revokeObjectURL(coverPreview.value)
+  coverPreview.value = file ? URL.createObjectURL(file) : null
+}
 
 const submit = () => {
   form
-    .transform((data) => ({
-      ...data, _method: 'put',
-    }))
+    .transform((data) => ({ ...data, _method: 'put' }))
     .post(route('dashboard.about.update'), {
-      forceFormData: true, preserveScroll: true,
+      forceFormData: true,
+      preserveScroll: true,
     })
 }
+
+onBeforeUnmount(() => {
+  if (avatarPreview.value) URL.revokeObjectURL(avatarPreview.value)
+  if (coverPreview.value) URL.revokeObjectURL(coverPreview.value)
+})
 </script>
 
 <template>
-  <Head title="About — Author Profile" />
+  <div class="py-4 sm:py-6 space-y-6">
+    <Head title="Author Profile" />
 
-  <!-- Page Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <div>
-      <h1 class="heading-bangla heading-bangla-2 text-gray-900">Author Profile</h1>
-      <p class="text-muted text-sm mt-1">Manage your personal information and public profile</p>
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 mb-1">
+          <Link href="/dashboard" class="hover:text-zinc-900">Dashboard</Link>
+          <span>/</span>
+          <span class="text-zinc-900 font-medium">Profile</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Author Profile</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Manage your public biography, photo, and social links.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="/about"
+          target="_blank"
+          rel="noopener"
+          class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          View Live
+        </a>
+        <Link
+          :href="route('dashboard.about.achievements.index')"
+          class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Achievements
+        </Link>
+        <Link
+          :href="route('dashboard.about.events.index')"
+          class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Life Events
+        </Link>
+      </div>
     </div>
-    <div class="flex gap-2 flex-wrap">
-      <Link :href="route('dashboard.about.achievements.index')" class="btn-bangla btn-bangla-secondary flex items-center gap-2">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        Achievements
-      </Link>
-      <Link :href="route('dashboard.about.events.index')" class="btn-bangla btn-bangla-secondary flex items-center gap-2">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        Life Events
-      </Link>
+
+    <!-- Flash -->
+    <div
+      v-if="$page.props.flash?.success"
+      class="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-sm text-emerald-800 font-medium"
+    >
+      {{ $page.props.flash.success }}
     </div>
-  </div>
 
-  <!-- Flash Message -->
-  <div v-if="$page.props.flash?.success" class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3 mb-6">
-    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-      <svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-    </div>
-    <span class="text-green-800 font-medium">{{ $page.props.flash.success }}</span>
-  </div>
-
-  <!-- Profile Form -->
-  <div class="card-bangla">
-    <form @submit.prevent="submit" class="p-6 space-y-8" enctype="multipart/form-data">
-      <!-- Personal Information Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Personal Information</h3>
-        <p class="text-muted text-sm">Your basic profile details</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-2 gap-6">
+    <form @submit.prevent="submit" class="space-y-6">
+      <!-- Personal Info -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-gray-900">Personal & Contact Information</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="label-bangla">Full Name *</label>
-            <input v-model="form.name" type="text" class="input-bangla" required />
-            <p v-if="form.errors.name" class="text-sm text-red-600 mt-1">{{ form.errors.name }}</p>
-            <p class="text-xs text-muted mt-1">Your real name as it should appear publicly</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Full Name *</label>
+            <input v-model="form.name" type="text" required class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+            <p v-if="form.errors.name" class="text-xs text-red-600 mt-1">{{ form.errors.name }}</p>
           </div>
           <div>
-            <label class="label-bangla">Pen Name</label>
-            <input v-model="form.pen_name" type="text" class="input-bangla" />
-            <p v-if="form.errors.pen_name" class="text-sm text-red-600 mt-1">{{ form.errors.pen_name }}</p>
-            <p class="text-xs text-muted mt-1">Optional pen name or pseudonym</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Pen Name</label>
+            <input v-model="form.pen_name" type="text" class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+            <p v-if="form.errors.pen_name" class="text-xs text-red-600 mt-1">{{ form.errors.pen_name }}</p>
           </div>
           <div>
-            <label class="label-bangla">Date of Birth</label>
-            <input v-model="form.date_of_birth" type="date" class="input-bangla" />
-            <p v-if="form.errors.date_of_birth" class="text-sm text-red-600 mt-1">{{ form.errors.date_of_birth }}</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Date of Birth</label>
+            <input v-model="form.date_of_birth" type="date" class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
           </div>
           <div>
-            <label class="label-bangla">Location</label>
-            <input v-model="form.location" type="text" class="input-bangla" placeholder="City, Country" />
-            <p v-if="form.errors.location" class="text-sm text-red-600 mt-1">{{ form.errors.location }}</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Location</label>
+            <input v-model="form.location" type="text" placeholder="Dhaka, Bangladesh" class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Public Email</label>
+            <input v-model="form.email_public" type="email" class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Website</label>
+            <input v-model="form.website" type="url" class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Contact Information Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Contact Information</h3>
-        <p class="text-muted text-sm">How readers can reach you</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-2 gap-6">
-          <div>
-            <label class="label-bangla">Public Email</label>
-            <input v-model="form.email_public" type="email" class="input-bangla" placeholder="email@example.com" />
-            <p v-if="form.errors.email_public" class="text-sm text-red-600 mt-1">{{ form.errors.email_public }}</p>
-            <p class="text-xs text-muted mt-1">This email will be visible to the public</p>
+      <!-- Profile Media -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-gray-900">Profile Media</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2.5">
+            <label class="block text-xs font-medium text-gray-700">Avatar Image (Square)</label>
+            <img
+              v-if="avatarPreview || profileData.avatar_url"
+              :src="avatarPreview || profileData.avatar_url"
+              alt="Avatar preview"
+              class="w-24 h-24 rounded-full object-cover border border-gray-200"
+            />
+            <input
+              type="file"
+              accept="image/*"
+              class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-zinc-100 file:text-zinc-900 file:font-medium hover:file:bg-zinc-200"
+              @change="onAvatarChange"
+            />
+            <p v-if="form.errors.avatar" class="text-xs text-red-600">{{ form.errors.avatar }}</p>
           </div>
-          <div>
-            <label class="label-bangla">Website</label>
-            <input v-model="form.website" type="url" class="input-bangla" placeholder="https://example.com" />
-            <p v-if="form.errors.website" class="text-sm text-red-600 mt-1">{{ form.errors.website }}</p>
+
+          <div class="space-y-2.5">
+            <label class="block text-xs font-medium text-gray-700">Cover Image (Landscape)</label>
+            <img
+              v-if="coverPreview || profileData.cover_url"
+              :src="coverPreview || profileData.cover_url"
+              alt="Cover preview"
+              class="w-full h-24 rounded-lg object-cover border border-gray-200"
+            />
+            <input
+              type="file"
+              accept="image/*"
+              class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs file:mr-2.5 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:bg-zinc-100 file:text-zinc-900 file:font-medium hover:file:bg-zinc-200"
+              @change="onCoverChange"
+            />
+            <p v-if="form.errors.cover" class="text-xs text-red-600">{{ form.errors.cover }}</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Biography Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Biography</h3>
-        <p class="text-muted text-sm">Tell your story</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div>
-          <label class="label-bangla">Bio (Markdown Supported)</label>
-          <textarea v-model="form.bio_md" rows="6" class="input-bangla" placeholder="Tell your story... Markdown formatting is supported."></textarea>
-          <p v-if="form.errors.bio_md" class="text-sm text-red-600 mt-1">{{ form.errors.bio_md }}</p>
-          <p class="text-xs text-muted mt-1">Supports Markdown formatting for rich text</p>
-        </div>
-      </div>
+      <!-- Biography -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-gray-900">Biography</h2>
+        <MarkdownEditor id="author-bio-md" v-model="form.bio_md" min-height="260px" placeholder="Write the author biography…" />
+        <p v-if="form.errors.bio_md" class="text-xs text-red-600">{{ form.errors.bio_md }}</p>
+      </section>
 
-      <!-- Achievements Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Achievements Summary</h3>
-        <p class="text-muted text-sm">Highlights of your accomplishments</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div>
-          <label class="label-bangla">Achievements (Markdown Supported)</label>
-          <textarea v-model="form.achievements_summary_md" rows="4" class="input-bangla" placeholder="List your achievements, awards, and milestones..."></textarea>
-          <p v-if="form.errors.achievements_summary_md" class="text-sm text-red-600 mt-1">{{ form.errors.achievements_summary_md }}</p>
-          <p class="text-xs text-muted mt-1">For detailed achievements, use the Achievements page</p>
-        </div>
-      </div>
+      <!-- Achievements Summary -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-gray-900">Achievements Summary</h2>
+        <MarkdownEditor id="author-ach-md" v-model="form.achievements_summary_md" min-height="180px" placeholder="Highlight key achievements…" />
+        <p v-if="form.errors.achievements_summary_md" class="text-xs text-red-600">{{ form.errors.achievements_summary_md }}</p>
+      </section>
 
-      <!-- Profile Media Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Profile Media</h3>
-        <p class="text-muted text-sm">Upload your avatar and cover images</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-2 gap-6">
+      <!-- Social Links -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <h2 class="text-base font-semibold text-gray-900">Social Links</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="label-bangla">Avatar Image</label>
-            <input type="file" accept="image/*" @change="e => form.avatar = e.target.files[0]" class="input-bangla" />
-            <p v-if="form.errors.avatar" class="text-sm text-red-600 mt-1">{{ form.errors.avatar }}</p>
-            <p class="text-xs text-muted mt-1">Recommended: 400×400px, square aspect ratio</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Facebook</label>
+            <input v-model="form.social_links.facebook" type="url" placeholder="https://facebook.com/..." class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
           </div>
           <div>
-            <label class="label-bangla">Cover Image</label>
-            <input type="file" accept="image/*" @change="e => form.cover = e.target.files[0]" class="input-bangla" />
-            <p v-if="form.errors.cover" class="text-sm text-red-600 mt-1">{{ form.errors.cover }}</p>
-            <p class="text-xs text-muted mt-1">Recommended: 1200×400px, landscape aspect ratio</p>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Twitter / X</label>
+            <input v-model="form.social_links.twitter" type="url" placeholder="https://x.com/..." class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">YouTube</label>
+            <input v-model="form.social_links.youtube" type="url" placeholder="https://youtube.com/..." class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Instagram</label>
+            <input v-model="form.social_links.instagram" type="url" placeholder="https://instagram.com/..." class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900" />
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Social Links Section -->
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Social Media Links</h3>
-        <p class="text-muted text-sm">Connect with readers on social platforms</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-2 gap-6">
-          <div>
-            <label class="label-bangla">Facebook</label>
-            <input v-model="form.social_links.facebook" type="url" class="input-bangla" placeholder="https://facebook.com/username" />
-            <p v-if="form.errors['social_links.facebook']" class="text-sm text-red-600 mt-1">{{ form.errors['social_links.facebook'] }}</p>
-          </div>
-          <div>
-            <label class="label-bangla">Twitter/X</label>
-            <input v-model="form.social_links.twitter" type="url" class="input-bangla" placeholder="https://twitter.com/username" />
-            <p v-if="form.errors['social_links.twitter']" class="text-sm text-red-600 mt-1">{{ form.errors['social_links.twitter'] }}</p>
-          </div>
-          <div>
-            <label class="label-bangla">YouTube</label>
-            <input v-model="form.social_links.youtube" type="url" class="input-bangla" placeholder="https://youtube.com/username" />
-            <p v-if="form.errors['social_links.youtube']" class="text-sm text-red-600 mt-1">{{ form.errors['social_links.youtube'] }}</p>
-          </div>
-          <div>
-            <label class="label-bangla">Instagram</label>
-            <input v-model="form.social_links.instagram" type="url" class="input-bangla" placeholder="https://instagram.com/username" />
-            <p v-if="form.errors['social_links.instagram']" class="text-sm text-red-600 mt-1">{{ form.errors['social_links.instagram'] }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Status & Submit -->
-      <div class="flex items-center justify-between pt-6 border-t border-gray-200 px-6">
-        <div class="flex items-center">
-          <input id="is_active" type="checkbox" v-model="form.is_active" class="w-4 h-4 text-zinc-900 bg-gray-100 border-gray-300 rounded focus:ring-zinc-900 focus:ring-2" />
-          <label for="is_active" class="ml-2 text-sm font-medium text-gray-700">Profile is active and visible to public</label>
-        </div>
-        <button type="submit" :disabled="form.processing" class="btn-bangla btn-bangla-primary flex items-center gap-2 px-6">
-          <svg v-if="form.processing" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-          <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-          <span v-if="form.processing">Saving Changes...</span>
-          <span v-else>Save Profile</span>
+      <!-- Actions -->
+      <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+        <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+          <input v-model="form.is_active" type="checkbox" class="rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" />
+          Profile is active and visible publicly
+        </label>
+        <button
+          type="submit"
+          :disabled="form.processing"
+          class="px-6 py-2.5 rounded-lg bg-zinc-900 hover:bg-black text-white text-sm font-medium transition-colors disabled:opacity-50"
+        >
+          {{ form.processing ? 'Saving…' : 'Save Profile' }}
         </button>
       </div>
     </form>
   </div>
 </template>
-
-<style scoped>
-input:focus, textarea:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-</style>

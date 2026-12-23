@@ -3,305 +3,307 @@ import { Head, Link, usePage } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
 import { computed } from 'vue'
 
-// ✅ Attach Admin layout
 defineOptions({ layout: AdminLayout })
 
-// Safer props with defaults
 const props = defineProps({
-  stats: { type: Object, default: () => ({ posts:0, books:0, users:0, comments:0, messages:0, pending_posts:0 }) },
-  recent:{ type: Object, default: () => ({ posts:[], books:[], comments:[], messages:[] }) },
-  homepage: { type: Object, default: () => ({ banners_total:0, banners_active:0, author:{ name:'', has_photo:false } }) },
-  roleFlags: { type: Object, default: () => ({ is_admin:false, can_manage_users:false }) },
+  stats: { type: Object, default: () => ({ posts: 0, books: 0, users: 0, comments: 0, messages: 0, pending_posts: 0 }) },
+  recent: { type: Object, default: () => ({ posts: [], books: [], comments: [], messages: [] }) },
+  homepage: { type: Object, default: () => ({ banners_total: 0, banners_active: 0, author: { name: '', has_photo: false } }) },
+  roleFlags: { type: Object, default: () => ({ is_admin: false, can_manage_users: false }) },
 })
 
 const page = usePage()
 const user = computed(() => page.props.auth?.user ?? null)
 
+const kpiCards = computed(() =>
+  [
+    {
+      label: 'Posts',
+      value: props.stats?.posts ?? 0,
+      icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+      link: route('dashboard.posts.index'),
+    },
+    {
+      label: 'Books',
+      value: props.stats?.books ?? 0,
+      icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+      link: route('dashboard.books.index'),
+    },
+    {
+      label: 'Users',
+      value: props.stats?.users ?? null,
+      icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+      link: props.roleFlags?.can_manage_users ? route('dashboard.users.index') : null,
+    },
+    {
+      label: 'Comments',
+      value: props.stats?.comments ?? 0,
+      icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z',
+      link: route('dashboard.comments.index'),
+    },
+    {
+      label: 'Messages',
+      value: props.stats?.messages ?? null,
+      icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',
+      link: route('dashboard.contacts.index'),
+    },
+    {
+      label: 'Pending',
+      value: props.stats?.pending_posts ?? 0,
+      icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
+      link: route('dashboard.posts.index', { status: 'draft' }),
+    },
+  ].filter((c) => c.value !== null)
+)
+
 const fmt = (d) => {
   try {
-    return new Date(d).toLocaleString()
-  } catch { return '' }
+    return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  } catch {
+    return ''
+  }
+}
+
+const statusClass = (status) => {
+  if (status === 'published') return 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+  if (status === 'scheduled') return 'bg-blue-50 text-blue-700 border border-blue-200'
+  if (status === 'pending') return 'bg-amber-50 text-amber-700 border border-amber-200'
+  return 'bg-gray-100 text-gray-700 border border-gray-200'
 }
 </script>
 
 <template>
-  <Head title="Dashboard" />
+  <div class="py-4 sm:py-6 space-y-6">
+    <Head title="Dashboard" />
 
-  <!-- Main wrapper comes from AdminLayout, we just fill the slot -->
-  <div class="space-y-6">
-
-    <!-- Welcome + quick top CTA (Homepage editor) -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
-        <h2 class="text-xl font-semibold text-gray-900">Dashboard</h2>
-        <p class="text-sm text-gray-500">Welcome back, {{ user?.name || 'Admin' }}</p>
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500 mb-1">Overview</p>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Dashboard</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Welcome back, {{ user?.name || 'Admin' }}</p>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <Link v-if="props.roleFlags.is_admin" :href="route('dashboard.homepage.edit')" class="btn-bangla btn-bangla-primary btn-bangla-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" /></svg>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          :href="route('home')"
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          View Site
+        </a>
+        <Link
+          v-if="props.roleFlags.is_admin"
+          :href="route('dashboard.homepage.edit')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-zinc-900 rounded-lg hover:bg-black transition-colors shadow-sm"
+        >
           Manage Homepage
         </Link>
-        <Link :href="route('home')" class="btn-bangla btn-bangla-secondary btn-bangla-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
-          View Site
-        </Link>
       </div>
     </div>
 
-    <!-- KPI cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-      <div
-        v-for="card in [
-          {label:'Posts',     value: props.stats?.posts ?? 0,     icon:'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',  link: route('dashboard.posts.index')},
-          {label:'Books',     value: props.stats?.books ?? 0,     icon:'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',           link: route('dashboard.books.index')},
-          {label:'Users',     value: props.stats?.users ?? null,     icon:'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',         link: props.roleFlags?.can_manage_users ? route('dashboard.users.index') : null},
-          {label:'Comments',  value: props.stats?.comments ?? 0,  icon:'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z', link: route('dashboard.comments.index')},
-          {label:'Messages',  value: props.stats?.messages ?? null,  icon:'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z',          link: route('dashboard.contacts.index')},
-          {label:'Pending',   value: props.stats?.pending_posts ?? 0, icon:'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z', link: route('dashboard.posts.index', { status:'pending' })}
-        ].filter(card => card.value !== null)"
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+      <component
+        :is="card.link ? Link : 'div'"
+        v-for="card in kpiCards"
         :key="card.label"
-        class="bg-white border border-stone-200 rounded-xl p-4 shadow-card"
+        :href="card.link || undefined"
+        class="group bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:border-zinc-400 transition-colors flex flex-col justify-between"
       >
-        <div class="flex items-center justify-between">
+        <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="text-xs text-gray-500">{{ card.label }}</div>
-            <div class="text-2xl font-semibold text-gray-900">{{ card.value }}</div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{{ card.label }}</p>
+            <p class="text-2xl font-bold text-gray-900 mt-1">{{ card.value }}</p>
           </div>
-          <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" :d="card.icon" />
-          </svg>
+          <div class="w-9 h-9 rounded-lg bg-gray-100 group-hover:bg-zinc-900 group-hover:text-white text-gray-600 grid place-items-center transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" :d="card.icon" />
+            </svg>
+          </div>
         </div>
-        <div class="mt-3">
-          <template v-if="card.link">
-            <Link :href="card.link" class="text-sm text-zinc-900 hover:text-zinc-900">Manage</Link>
-          </template>
-          <template v-else>
-            <span class="text-sm text-gray-400">Restricted</span>
-          </template>
-        </div>
-      </div>
-    </div>
-
-    <!-- Homepage summary block -->
-    <div v-if="props.roleFlags.is_admin" class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-semibold">Homepage</h3>
-        <div class="flex flex-wrap gap-2">
-          <Link v-if="props.roleFlags.is_admin" :href="route('dashboard.homepage.edit')" class="btn btn-primary btn-sm">
-            Manage
-          </Link>
-          <Link :href="route('dashboard.homepage.edit') + '#banners'" class="btn btn-outline btn-sm">
-            Banners
-          </Link>
-          <Link :href="route('dashboard.homepage.edit') + '#author'" class="btn btn-outline btn-sm">
-            Author
-          </Link>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
-        <div class="p-3 rounded-lg bg-gray-50 border border-gray-200">
-          <div class="text-xs text-gray-500">Total Banners</div>
-          <div class="text-xl font-semibold">{{ homepage?.banners_total ?? 0 }}</div>
-        </div>
-        <div class="p-3 rounded-lg bg-gray-50 border border-gray-200">
-          <div class="text-xs text-gray-500">Active Banners</div>
-          <div class="text-xl font-semibold">{{ homepage?.banners_active ?? 0 }}</div>
-        </div>
-        <div class="p-3 rounded-lg bg-gray-50 border border-gray-200">
-          <div class="text-xs text-gray-500">Author</div>
-          <div class="font-medium">{{ homepage?.author?.name || '—' }}</div>
-          <div class="text-xs text-gray-500">Photo: {{ homepage?.author?.has_photo ? 'Yes' : 'No' }}</div>
-        </div>
-      </div>
+        <span class="mt-3 text-xs font-medium text-gray-500 group-hover:text-zinc-900">
+          {{ card.link ? 'Manage →' : 'Restricted' }}
+        </span>
+      </component>
     </div>
 
     <!-- Quick Actions -->
-    <div class="bg-white border border-stone-200 rounded-xl p-4 shadow-card">
+    <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-3">Quick Actions</p>
       <div class="flex flex-wrap gap-2">
-        <Link :href="route('dashboard.posts.create')" class="btn btn-primary">
-          + New Post
-        </Link>
-        <Link :href="route('dashboard.books.create')" class="btn btn-primary">
-          + New Book
-        </Link>
-        <Link :href="route('dashboard.categories.index')" class="btn btn-outline">
-          Categories
-        </Link>
-        <Link :href="route('dashboard.genres.index')" class="btn btn-outline">
-          Genres
-        </Link>
-        <Link :href="route('dashboard.settings.edit')" class="btn btn-outline">
-          Settings
-        </Link>
-        <Link v-if="props.roleFlags.is_admin" :href="route('dashboard.contacts.index')" class="btn btn-outline">
-          Inbox
-        </Link>
+        <Link :href="route('dashboard.posts.create')" class="px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-black transition-colors">+ New Post</Link>
+        <Link :href="route('dashboard.books.create')" class="px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-black transition-colors">+ New Book</Link>
+        <Link :href="route('dashboard.alapcharita.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Alapcharita</Link>
+        <Link :href="route('dashboard.photography.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Photography</Link>
+        <Link :href="route('dashboard.series.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Series</Link>
+        <Link :href="route('dashboard.categories.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Categories</Link>
+        <Link :href="route('dashboard.genres.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Genres</Link>
+        <Link :href="route('dashboard.settings.edit')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Settings</Link>
+        <Link v-if="props.roleFlags.is_admin" :href="route('dashboard.contacts.index')" class="px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50 transition-colors">Inbox</Link>
       </div>
     </div>
 
-    <!-- Recents -->
+    <!-- Homepage Summary -->
+    <div v-if="props.roleFlags.is_admin" class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-gray-900">Homepage Summary</h2>
+        <div class="flex flex-wrap gap-2">
+          <Link :href="route('dashboard.homepage.edit')" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-medium hover:bg-black">Manage</Link>
+          <Link :href="route('dashboard.homepage.edit') + '#banners'" class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50">Banners</Link>
+          <Link :href="route('dashboard.homepage.edit') + '#author'" class="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-medium hover:bg-gray-50">Author</Link>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
+          <p class="text-xs text-gray-500">Total Banners</p>
+          <p class="text-xl font-bold text-gray-900 mt-0.5">{{ homepage?.banners_total ?? 0 }}</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
+          <p class="text-xs text-gray-500">Active Banners</p>
+          <p class="text-xl font-bold text-gray-900 mt-0.5">{{ homepage?.banners_active ?? 0 }}</p>
+        </div>
+        <div class="p-3.5 rounded-lg bg-gray-50 border border-gray-200">
+          <p class="text-xs text-gray-500">Author Card</p>
+          <p class="text-sm font-semibold text-gray-900 mt-0.5 truncate">{{ homepage?.author?.name || '—' }}</p>
+          <p class="text-xs text-gray-500">Photo: {{ homepage?.author?.has_photo ? 'Uploaded' : 'None' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recents Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Recent Posts -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-4 py-3 border-b">
-          <h3 class="font-semibold">Recent Posts</h3>
+      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-900">Recent Posts</h3>
+          <Link :href="route('dashboard.posts.index')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">View all →</Link>
         </div>
-        <div class="p-4 overflow-x-auto">
-          <div v-if="(recent?.posts?.length || 0) === 0" class="text-sm text-gray-500">No posts yet.</div>
-          <table v-else class="min-w-full text-sm">
-            <thead class="text-gray-500">
+        <div class="overflow-x-auto flex-1">
+          <div v-if="!(recent?.posts?.length)" class="p-6 text-sm text-gray-500 text-center">No posts yet.</div>
+          <table v-else class="min-w-full text-sm divide-y divide-gray-100">
+            <thead class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
               <tr>
-                <th class="text-left py-2">Title</th>
-                <th class="text-left py-2">Status</th>
-                <th class="text-left py-2">Created</th>
-                <th class="py-2"></th>
+                <th class="text-left px-5 py-2.5">Title</th>
+                <th class="text-left px-3 py-2.5">Status</th>
+                <th class="text-left px-3 py-2.5">Created</th>
+                <th class="px-5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="p in recent.posts" :key="p.id" class="border-t">
-                <td class="py-2 pr-3 max-w-[280px] truncate">{{ p.title }}</td>
-                <td class="py-2">
-                  <span
-                    :class="[
-                      'px-2 py-0.5 rounded text-xs',
-                      p.status === 'published' ? 'bg-green-100 text-green-700' :
-                      p.status === 'pending'   ? 'bg-yellow-100 text-yellow-800' :
-                                                 'bg-gray-100 text-gray-700'
-                    ]"
-                  >
-                    {{ p.status }}
-                  </span>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="p in recent.posts" :key="p.id" class="hover:bg-gray-50/60">
+                <td class="px-5 py-3 max-w-[240px] truncate font-medium text-gray-900">{{ p.title }}</td>
+                <td class="px-3 py-3">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium capitalize" :class="statusClass(p.status)">{{ p.status }}</span>
                 </td>
-                <td class="py-2">{{ fmt(p.created_at) }}</td>
-                <td class="py-2 text-right">
-                  <Link v-if="p.user_id === user?.id" :href="route('dashboard.posts.edit', p.id)" class="text-zinc-900 hover:text-zinc-900">Edit</Link>
+                <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(p.created_at) }}</td>
+                <td class="px-5 py-3 text-right">
+                  <Link v-if="p.user_id === user?.id" :href="route('dashboard.posts.edit', p.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="px-4 py-3 border-t text-right">
-          <Link :href="route('dashboard.posts.index')" class="text-sm text-zinc-900 hover:text-zinc-900">All Posts</Link>
         </div>
       </div>
 
       <!-- Recent Books -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-4 py-3 border-b">
-          <h3 class="font-semibold">Recent Books</h3>
+      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-900">Recent Books</h3>
+          <Link :href="route('dashboard.books.index')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">View all →</Link>
         </div>
-        <div class="p-4 overflow-x-auto">
-          <div v-if="(recent?.books?.length || 0) === 0" class="text-sm text-gray-500">No books yet.</div>
-          <table v-else class="min-w-full text-sm">
-            <thead class="text-gray-500">
+        <div class="overflow-x-auto flex-1">
+          <div v-if="!(recent?.books?.length)" class="p-6 text-sm text-gray-500 text-center">No books yet.</div>
+          <table v-else class="min-w-full text-sm divide-y divide-gray-100">
+            <thead class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
               <tr>
-                <th class="text-left py-2">Title</th>
-                <th class="text-left py-2">Status</th>
-                <th class="text-left py-2">Created</th>
-                <th class="py-2"></th>
+                <th class="text-left px-5 py-2.5">Title</th>
+                <th class="text-left px-3 py-2.5">Status</th>
+                <th class="text-left px-3 py-2.5">Created</th>
+                <th class="px-5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="b in recent.books" :key="b.id" class="border-t">
-                <td class="py-2 pr-3 max-w-[280px] truncate">{{ b.title }}</td>
-                <td class="py-2">
-                  <span
-                    :class="[
-                      'px-2 py-0.5 rounded text-xs',
-                      b.status === 'published' ? 'bg-green-100 text-green-700' :
-                      b.status === 'pending'   ? 'bg-yellow-100 text-yellow-800' :
-                                                 'bg-gray-100 text-gray-700'
-                    ]"
-                  >
-                    {{ b.status }}
-                  </span>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="b in recent.books" :key="b.id" class="hover:bg-gray-50/60">
+                <td class="px-5 py-3 max-w-[240px] truncate font-medium text-gray-900">{{ b.title }}</td>
+                <td class="px-3 py-3">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium capitalize" :class="statusClass(b.status)">{{ b.status }}</span>
                 </td>
-                <td class="py-2">{{ fmt(b.created_at) }}</td>
-                <td class="py-2 text-right">
-                  <Link v-if="b.user_id === user?.id" :href="route('dashboard.books.edit', b.id)" class="text-zinc-900 hover:text-zinc-900">Edit</Link>
+                <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(b.created_at) }}</td>
+                <td class="px-5 py-3 text-right">
+                  <Link v-if="b.user_id === user?.id" :href="route('dashboard.books.edit', b.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="px-4 py-3 border-t text-right">
-          <Link :href="route('dashboard.books.index')" class="text-sm text-zinc-900 hover:text-zinc-900">All Books</Link>
         </div>
       </div>
 
       <!-- Recent Comments -->
-      <div class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-4 py-3 border-b">
-          <h3 class="font-semibold">Recent Comments</h3>
+      <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-900">Recent Comments</h3>
+          <Link :href="route('dashboard.comments.index')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">View all →</Link>
         </div>
-        <div class="p-4 overflow-x-auto">
-          <div v-if="(recent?.comments?.length || 0) === 0" class="text-sm text-gray-500">No comments yet.</div>
-          <table v-else class="min-w-full text-sm">
-            <thead class="text-gray-500">
+        <div class="overflow-x-auto flex-1">
+          <div v-if="!(recent?.comments?.length)" class="p-6 text-sm text-gray-500 text-center">No comments yet.</div>
+          <table v-else class="min-w-full text-sm divide-y divide-gray-100">
+            <thead class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
               <tr>
-                <th class="text-left py-2">User</th>
-                <th class="text-left py-2">On</th>
-                <th class="text-left py-2">Time</th>
-                <th class="py-2"></th>
+                <th class="text-left px-5 py-2.5">User</th>
+                <th class="text-left px-3 py-2.5">On</th>
+                <th class="text-left px-3 py-2.5">Date</th>
+                <th class="px-5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="c in recent.comments" :key="c.id" class="border-t">
-                <td class="py-2">{{ c.user?.name ?? 'Guest' }}</td>
-                <td class="py-2 text-gray-500">{{ c.commentable_type?.split('\\').pop() }} #{{ c.commentable_id }}</td>
-                <td class="py-2">{{ fmt(c.created_at) }}</td>
-                <td class="py-2 text-right">
-                  <Link :href="route('dashboard.comments.index', { q: c.id })" class="text-zinc-900 hover:text-zinc-900">View</Link>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="c in recent.comments" :key="c.id" class="hover:bg-gray-50/60">
+                <td class="px-5 py-3 font-medium text-gray-900">{{ c.user?.name ?? 'Guest' }}</td>
+                <td class="px-3 py-3 text-xs text-gray-500">{{ c.commentable_type?.split('\\').pop() }} #{{ c.commentable_id }}</td>
+                <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(c.created_at) }}</td>
+                <td class="px-5 py-3 text-right">
+                  <Link :href="route('dashboard.comments.index', { q: c.id })" class="text-xs font-medium text-zinc-900 hover:underline">View</Link>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="px-4 py-3 border-t text-right">
-          <Link :href="route('dashboard.comments.index')" class="text-sm text-zinc-900 hover:text-zinc-900">All Comments</Link>
         </div>
       </div>
 
       <!-- Latest Messages -->
-      <div v-if="props.roleFlags.is_admin" class="bg-white border border-gray-200 rounded-xl shadow-sm">
-        <div class="px-4 py-3 border-b">
-          <h3 class="font-semibold">Latest Messages</h3>
+      <div v-if="props.roleFlags.is_admin" class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-900">Latest Messages</h3>
+          <Link :href="route('dashboard.contacts.index')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">Inbox →</Link>
         </div>
-        <div class="p-4 overflow-x-auto">
-          <div v-if="(recent?.messages?.length || 0) === 0" class="text-sm text-gray-500">No messages yet.</div>
-          <table v-else class="min-w-full text-sm">
-            <thead class="text-gray-500">
+        <div class="overflow-x-auto flex-1">
+          <div v-if="!(recent?.messages?.length)" class="p-6 text-sm text-gray-500 text-center">No messages yet.</div>
+          <table v-else class="min-w-full text-sm divide-y divide-gray-100">
+            <thead class="bg-gray-50/80 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
               <tr>
-                <th class="text-left py-2">Name</th>
-                <th class="text-left py-2">Subject</th>
-                <th class="text-left py-2">Time</th>
-                <th class="py-2"></th>
+                <th class="text-left px-5 py-2.5">Name</th>
+                <th class="text-left px-3 py-2.5">Subject</th>
+                <th class="text-left px-3 py-2.5">Date</th>
+                <th class="px-5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="m in recent.messages" :key="m.id" class="border-t">
-                <td class="py-2">{{ m.name }}</td>
-                <td class="py-2 pr-3 max-w-[280px] truncate">{{ m.subject }}</td>
-                <td class="py-2">{{ fmt(m.created_at) }}</td>
-                <td class="py-2 text-right">
-                  <Link :href="route('dashboard.contacts.show', m.id)" class="text-zinc-900 hover:text-zinc-900">Open</Link>
+            <tbody class="divide-y divide-gray-100">
+              <tr v-for="m in recent.messages" :key="m.id" class="hover:bg-gray-50/60">
+                <td class="px-5 py-3 font-medium text-gray-900">{{ m.name }}</td>
+                <td class="px-3 py-3 max-w-[200px] truncate text-gray-600">{{ m.subject || '—' }}</td>
+                <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(m.created_at) }}</td>
+                <td class="px-5 py-3 text-right">
+                  <Link :href="route('dashboard.contacts.show', m.id)" class="text-xs font-medium text-zinc-900 hover:underline">Open</Link>
                 </td>
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="px-4 py-3 border-t text-right">
-          <Link v-if="props.roleFlags.is_admin" :href="route('dashboard.contacts.index')" class="text-sm text-zinc-900 hover:text-zinc-900">Inbox</Link>
         </div>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.btn { @apply inline-flex items-center rounded-lg px-3 py-2 text-sm font-medium; }
-.btn-sm { @apply px-2.5 py-1.5 text-xs; }
-.btn-primary { @apply bg-zinc-900 text-white hover:bg-black; }
-.btn-outline { @apply border border-gray-300 text-gray-700 bg-white hover:bg-gray-50; }
-</style>

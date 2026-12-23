@@ -1,12 +1,28 @@
 <script setup>
-import { Head, useForm, Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
+import { Head, Link, useForm } from '@inertiajs/vue3'
 import AdminLayout from '@/Layouts/AdminLayout.vue'
+import MarkdownEditor from '@/Components/MarkdownEditor.vue'
 
 defineOptions({ layout: AdminLayout })
 
+const previewUrl = ref(null)
+
 const form = useForm({
-  happened_at: '', headline: '', description_md: '', location: '', sort_order: 0, is_published: true, image: null,
+  happened_at: '',
+  headline: '',
+  description_md: '',
+  location: '',
+  sort_order: 0,
+  is_published: true,
+  image: null,
 })
+
+const handleFileChange = (e) => {
+  const file = e.target.files?.[0] ?? null
+  form.image = file
+  previewUrl.value = file ? URL.createObjectURL(file) : null
+}
 
 const submit = () => {
   form.post(route('dashboard.about.events.store'), { forceFormData: true })
@@ -16,124 +32,138 @@ const submit = () => {
 <template>
   <Head title="Create Life Event" />
 
-  <!-- Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-    <div>
-      <h1 class="heading-bangla heading-bangla-2 text-gray-900">Create Life Event</h1>
-      <p class="text-muted text-sm mt-1">Add a new milestone or significant event to your timeline</p>
+  <div class="py-4 sm:py-6 max-w-3xl space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <nav class="text-xs font-medium text-gray-500 mb-1 flex items-center gap-1.5">
+          <Link :href="route('dashboard')" class="hover:text-gray-900 transition-colors">Dashboard</Link>
+          <span>/</span>
+          <Link :href="route('dashboard.about.events.index')" class="hover:text-gray-900 transition-colors">Life Events</Link>
+          <span>/</span>
+          <span class="text-gray-900">Create</span>
+        </nav>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Add Life Event</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Add a milestone or notable event to the author timeline.</p>
+      </div>
+      <Link
+        :href="route('dashboard.about.events.index')"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shrink-0"
+      >
+        ← All Events
+      </Link>
     </div>
-    <Link :href="route('dashboard.about.events.index')" class="btn-bangla btn-bangla-secondary flex items-center gap-2">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-      Back to Events
-    </Link>
-  </div>
 
-  <!-- Flash -->
-  <div v-if="$page.props.flash?.success" class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3 mb-6">
-    <div class="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-      <svg class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    <div v-if="form.hasErrors" class="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-800 font-medium">
+      Please review the highlighted fields and try again.
     </div>
-    <span class="text-green-800 font-medium">{{ $page.props.flash.success }}</span>
-  </div>
 
-  <!-- Form -->
-  <div class="card-bangla">
-    <form @submit.prevent="submit" class="p-6 space-y-8" enctype="multipart/form-data">
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Event Details</h3>
-        <p class="text-muted text-sm">Basic information about the event</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-2 gap-6">
-          <div>
-            <label class="label-bangla">Event Date *</label>
-            <input v-model="form.happened_at" type="date" class="input-bangla" required />
-            <p v-if="form.errors.happened_at" class="text-sm text-red-600 mt-1 flex items-center gap-1">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              {{ form.errors.happened_at }}
-            </p>
-          </div>
-          <div>
-            <label class="label-bangla">Location</label>
-            <input v-model="form.location" type="text" class="input-bangla" placeholder="City, Country or Venue" />
-            <p v-if="form.errors.location" class="text-sm text-red-600 mt-1 flex items-center gap-1">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              {{ form.errors.location }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Event Headline</h3>
-        <p class="text-muted text-sm">A compelling title for this event</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
+    <form @submit.prevent="submit" enctype="multipart/form-data" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="p-5 sm:p-6 space-y-5">
         <div>
-          <label class="label-bangla">Headline *</label>
-          <input v-model="form.headline" type="text" class="input-bangla" placeholder="Enter a compelling headline" required />
-          <p v-if="form.errors.headline" class="text-sm text-red-600 mt-1">{{ form.errors.headline }}</p>
+          <label for="event-headline" class="block text-sm font-medium text-gray-700 mb-1.5">Headline <span class="text-red-500">*</span></label>
+          <input
+            id="event-headline"
+            v-model="form.headline"
+            type="text"
+            required
+            class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-colors"
+            placeholder="e.g. Ekushey Book Fair Launch"
+          />
+          <p v-if="form.errors.headline" class="text-xs text-red-600 mt-1">{{ form.errors.headline }}</p>
         </div>
-      </div>
 
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Event Description</h3>
-        <p class="text-muted text-sm">Describe this event in detail</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="event-date" class="block text-sm font-medium text-gray-700 mb-1.5">Event Date <span class="text-red-500">*</span></label>
+            <input
+              id="event-date"
+              v-model="form.happened_at"
+              type="date"
+              required
+              class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-colors"
+            />
+            <p v-if="form.errors.happened_at" class="text-xs text-red-600 mt-1">{{ form.errors.happened_at }}</p>
+          </div>
+          <div>
+            <label for="event-location" class="block text-sm font-medium text-gray-700 mb-1.5">Location</label>
+            <input
+              id="event-location"
+              v-model="form.location"
+              type="text"
+              class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-colors"
+              placeholder="City, Country or Venue"
+            />
+            <p v-if="form.errors.location" class="text-xs text-red-600 mt-1">{{ form.errors.location }}</p>
+          </div>
+        </div>
+
         <div>
-          <label class="label-bangla">Description (Markdown Supported) *</label>
-          <textarea v-model="form.description_md" rows="6" class="input-bangla" placeholder="Describe the event in detail..." required></textarea>
-          <p class="text-xs text-muted mt-1">Supports Markdown formatting</p>
-          <p v-if="form.errors.description_md" class="text-sm text-red-600 mt-1">{{ form.errors.description_md }}</p>
+          <label class="block text-sm font-medium text-gray-700 mb-1.5">Description <span class="text-red-500">*</span></label>
+          <MarkdownEditor
+            v-model="form.description_md"
+            placeholder="Describe this event in detail..."
+            :min-height="200"
+          />
+          <p v-if="form.errors.description_md" class="text-xs text-red-600 mt-1">{{ form.errors.description_md }}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+          <div>
+            <label for="event-image" class="block text-sm font-medium text-gray-700 mb-1.5">Event Image</label>
+            <input
+              id="event-image"
+              type="file"
+              accept="image/*"
+              @change="handleFileChange"
+              class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-gray-300 file:text-xs file:font-medium file:bg-white file:text-gray-700 hover:file:bg-gray-50"
+            />
+            <p v-if="form.errors.image" class="text-xs text-red-600 mt-1">{{ form.errors.image }}</p>
+            <img v-if="previewUrl" :src="previewUrl" alt="Preview" class="mt-3 w-full max-w-xs h-36 object-cover rounded-lg border border-gray-200" />
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="event-order" class="block text-sm font-medium text-gray-700 mb-1.5">Sort Order</label>
+              <input
+                id="event-order"
+                v-model.number="form.sort_order"
+                type="number"
+                min="0"
+                class="w-full rounded-lg border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 focus:border-zinc-900 transition-colors"
+              />
+              <p v-if="form.errors.sort_order" class="text-xs text-red-600 mt-1">{{ form.errors.sort_order }}</p>
+            </div>
+
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input
+                id="is_published"
+                v-model="form.is_published"
+                type="checkbox"
+                class="w-4 h-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900"
+              />
+              <span class="text-sm font-medium text-gray-700">Publish this event on timeline</span>
+            </label>
+          </div>
         </div>
       </div>
 
-      <div class="card-bangla-header">
-        <h3 class="heading-bangla heading-bangla-3">Settings & Media</h3>
-        <p class="text-muted text-sm">Optional image and ordering</p>
-      </div>
-      <div class="space-y-4 px-6 pb-6">
-        <div class="grid md:grid-cols-3 gap-6">
-          <div>
-            <label class="label-bangla">Sort Order</label>
-            <input v-model.number="form.sort_order" type="number" class="input-bangla" min="0" />
-            <p class="text-xs text-muted mt-1">Lower numbers appear first</p>
-            <p v-if="form.errors.sort_order" class="text-sm text-red-600 mt-1">{{ form.errors.sort_order }}</p>
-          </div>
-          <div class="flex items-center">
-            <input id="is_published" v-model="form.is_published" type="checkbox" class="w-4 h-4 text-zinc-900 rounded focus:ring-zinc-900 focus:ring-2" />
-            <label for="is_published" class="ml-2 text-sm text-gray-700">Publish this event</label>
-          </div>
-          <div>
-            <label class="label-bangla">Event Image</label>
-            <input type="file" accept="image/*" @change="e => form.image = e.target.files[0]" class="input-bangla" />
-            <p class="text-xs text-muted mt-1">Optional event image or photo</p>
-            <p v-if="form.errors.image" class="text-sm text-red-600 mt-1">{{ form.errors.image }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Actions -->
-      <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200 px-6">
-        <Link :href="route('dashboard.about.events.index')" class="btn-bangla btn-bangla-ghost flex items-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      <div class="px-5 sm:px-6 py-4 bg-gray-50/80 border-t border-gray-200 flex items-center justify-end gap-2.5">
+        <Link
+          :href="route('dashboard.about.events.index')"
+          class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
           Cancel
         </Link>
-        <button :disabled="form.processing" class="btn-bangla btn-bangla-primary flex items-center gap-2">
-          <svg v-if="form.processing" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-          <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-          <span v-if="form.processing">Creating...</span>
-          <span v-else>Create Event</span>
+        <button
+          type="submit"
+          :disabled="form.processing"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-zinc-900 hover:bg-black text-white text-sm font-medium disabled:opacity-50 transition-colors"
+        >
+          <svg v-if="form.processing" class="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+          <span>{{ form.processing ? 'Creating...' : 'Create Event' }}</span>
         </button>
       </div>
     </form>
   </div>
 </template>
-
-<style scoped>
-input:focus, textarea:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-</style>
