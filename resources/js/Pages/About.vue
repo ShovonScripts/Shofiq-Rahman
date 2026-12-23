@@ -45,21 +45,24 @@ const formatBnDate = (val) => {
         <div v-else class="absolute inset-0 bg-gradient-to-r from-zinc-900 to-neutral-800" />
       </div>
 
-      <!-- Overlapping Avatar -->
-      <div class="-mt-12 sm:-mt-16 relative z-10 flex justify-center">
-        <img
-          v-if="profile.avatar_url"
-          :src="profile.avatar_url"
-          alt="লেখকের ছবি"
-          class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full object-cover ring-4 ring-[#f8f5ee] bg-white shadow-lg"
-          loading="lazy"
-          decoding="async"
-        />
-        <div
-          v-else
-          class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full grid place-items-center bg-zinc-900 ring-4 ring-[#f8f5ee] shadow-lg"
-        >
-          <span class="text-white font-bold text-xl sm:text-2xl">{{ profile.name?.charAt(0) || 'ল' }}</span>
+      <!-- Overlapping Author Portrait -->
+      <div class="-mt-14 sm:-mt-16 md:-mt-20 relative z-10 flex justify-center">
+        <div class="relative rounded-full p-1 bg-[#f8f5ee] shadow-xl ring-1 ring-stone-300/70">
+          <img
+            v-if="profile.avatar_url"
+            :src="profile.avatar_url"
+            :alt="profile.name || 'লেখকের ছবি'"
+            class="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full object-cover object-top bg-stone-100 ring-2 ring-white transition-transform duration-300 ease-out hover:scale-[1.03]"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <div
+            v-else
+            class="w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full grid place-items-center bg-zinc-900 ring-2 ring-white"
+          >
+            <span class="text-white font-bold text-2xl sm:text-3xl font-serif">{{ profile.name?.charAt(0) || 'ল' }}</span>
+          </div>
         </div>
       </div>
     </section>
