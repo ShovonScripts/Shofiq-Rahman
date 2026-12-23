@@ -11,7 +11,7 @@ function component(path, overrides = {}) {
   const compiled = compileScript(descriptor, { id: path, genDefaultAs: '__component' })
   const source = compiled.content.replace(/^import\s+.+?\s+from\s+['"].+?['"];?\s*$/gm, '')
   return vm.runInNewContext(`${source}\n__component`, {
-    Head: {}, Link: {}, AdminLayout: {}, ToastContainer: {},
+    Head: {}, Link: {}, AdminLayout: {}, ToastContainer: {}, MarkdownEditor: {},
     ref, computed, watch, onBeforeUnmount() {},
     route: (name, id) => `${name}/${id ?? ''}`,
     ...overrides,
