@@ -46,11 +46,11 @@ class HomeController extends Controller
         );
 
         $books = Cache::remember(
-            CacheKeys::latestBooks(5),
+            CacheKeys::latestBooks(10),
             now()->addMinutes(10),
             fn () => Book::published()
                 ->select('id', 'title', 'slug', 'subtitle', 'cover', 'published_at')
-                ->recent()->take(5)->get()
+                ->recent()->take(10)->get()
                 ->map(fn ($b) => [
                     'id' => $b->id,
                     'title' => $b->title,

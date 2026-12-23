@@ -34,7 +34,8 @@ export default {
       touchStartX: 0,
       touchDeltaX: 0,
       currentTickerIndex: 0,
-      tickerInterval: null
+      tickerInterval: null,
+      revealObserver: null,
     }
   },
   computed: {
@@ -159,15 +160,42 @@ export default {
         clearInterval(this.tickerInterval)
         this.tickerInterval = null
       }
+    },
+    setupScrollReveal() {
+      if (typeof window === 'undefined') return
+      const els = this.$el?.querySelectorAll?.('.reveal-section') || []
+      if (!els.length) return
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      if (reduced || !('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-visible'))
+        return
+      }
+      this.revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible')
+              this.revealObserver?.unobserve(entry.target)
+            }
+          })
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      )
+      els.forEach((el) => this.revealObserver.observe(el))
     }
   },
   mounted() {
     this.startAutoPlay()
     this.startTicker()
+    this.$nextTick(() => this.setupScrollReveal())
   },
   beforeUnmount() {
     this.stopAutoPlay()
     this.stopTicker()
+    if (this.revealObserver) {
+      this.revealObserver.disconnect()
+      this.revealObserver = null
+    }
   }
 }
 </script>
@@ -184,7 +212,7 @@ export default {
          ========================= -->
     <section
       v-if="banners && banners.length > 0"
-      class="full-bleed mb-2"
+      class="full-bleed mb-2 hero-enter"
       role="region"
       aria-roledescription="carousel"
       aria-label="প্রধান স্লাইডার"
@@ -356,7 +384,7 @@ export default {
     </section>
 
     <!-- Latest Blog Posts (Zero-orphan editorial lead + 2x2 grid) -->
-    <section class="py-10 sm:py-14">
+    <section class="py-10 sm:py-14 reveal-section">
       <div class="flex items-end justify-between gap-4 mb-6 sm:mb-8 pb-3 border-b border-stone-200/80">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">সাম্প্রতিক</p>
@@ -427,8 +455,8 @@ export default {
       </div>
     </section>
 
-    <!-- Latest Books -->
-    <section class="rounded-2xl bg-white/80 border border-stone-200/80 shadow-sm p-5 sm:p-8 my-2">
+    <!-- Latest Books (Smooth Infinite Marquee) -->
+    <section class="reveal-section rounded-2xl bg-white/80 border border-stone-200/80 shadow-sm p-5 sm:p-8 my-2 overflow-hidden">
       <div class="flex items-end justify-between gap-4 mb-6 sm:mb-8 pb-3 border-b border-stone-200/80">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">গ্রন্থাবলি</p>
@@ -445,12 +473,31 @@ export default {
         </Link>
       </div>
 
-      <div v-if="latest_books?.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
-        <BookCard
-          v-for="book in latest_books"
-          :key="book.id"
-          :book="book"
-        />
+      <div v-if="latest_books?.length" class="books-marquee-viewport">
+        <div
+          class="books-marquee-track"
+          :class="{ 'is-single': latest_books.length < 3 }"
+        >
+          <div class="books-marquee-group">
+            <div
+              v-for="book in latest_books"
+              :key="`m1-${book.id}`"
+              class="books-marquee-item"
+            >
+              <BookCard :book="book" />
+            </div>
+          </div>
+          <!-- Seamless duplicate track -->
+          <div v-if="latest_books.length >= 3" class="books-marquee-group" aria-hidden="true">
+            <div
+              v-for="book in latest_books"
+              :key="`m2-${book.id}`"
+              class="books-marquee-item"
+            >
+              <BookCard :book="book" />
+            </div>
+          </div>
+        </div>
       </div>
       <div v-else class="text-center py-10">
         <p class="text-muted text-sm font-sans">এখনও কোনো বই প্রকাশিত হয়নি।</p>
@@ -460,7 +507,7 @@ export default {
     <!-- Author Section -->
     <section
       v-if="authorDetails && authorDetails.name"
-      class="py-10 sm:py-14"
+      class="py-10 sm:py-14 reveal-section"
     >
       <div class="rounded-2xl bg-white border border-stone-200/80 shadow-sm overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-0 items-stretch">
@@ -518,7 +565,7 @@ export default {
     </section>
 
     <!-- Recent Alapcharita Highlights -->
-    <section v-if="latest_updates?.length" class="pb-8 sm:pb-10">
+    <section v-if="latest_updates?.length" class="pb-8 sm:pb-10 reveal-section">
       <div class="flex items-end justify-between gap-4 mb-5 pb-3 border-b border-stone-200/80">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-1">টুকরো কথা</p>
@@ -571,7 +618,7 @@ export default {
     />
 
     <!-- CTA -->
-    <section class="py-10 sm:py-12">
+    <section class="py-10 sm:py-12 reveal-section">
       <div class="rounded-2xl bg-gradient-to-br from-stone-100 via-white to-stone-50 border border-stone-200/90 shadow-sm">
         <div class="px-5 sm:px-10 py-8 sm:py-10 text-center">
           <p class="text-[11px] font-semibold uppercase tracking-widest text-muted font-sans mb-2">সাহিত্য ভুবন</p>
@@ -641,5 +688,110 @@ export default {
   animation-name: sliderProgress;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/* Strong UI ease-out curve for entrances */
+.hero-enter {
+  animation: heroReveal 560ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scroll-triggered section reveal (GPU-only transform + opacity) */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 540ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 540ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: opacity, transform;
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Books infinite marquee */
+.books-marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  padding-block: 6px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+}
+.books-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: booksMarquee 42s linear infinite;
+}
+.books-marquee-track.is-single {
+  animation: none;
+  width: 100%;
+  justify-content: center;
+}
+.books-marquee-group {
+  display: flex;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+}
+.books-marquee-item {
+  flex: 0 0 180px;
+  width: 180px;
+}
+@media (min-width: 640px) {
+  .books-marquee-item {
+    flex: 0 0 210px;
+    width: 210px;
+  }
+}
+@media (min-width: 1024px) {
+  .books-marquee-item {
+    flex: 0 0 225px;
+    width: 225px;
+  }
+}
+.books-marquee-viewport:hover .books-marquee-track,
+.books-marquee-viewport:focus-within .books-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes booksMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation: none;
+  }
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .books-marquee-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .books-marquee-track {
+    animation: none;
+  }
+  .books-marquee-group[aria-hidden="true"] {
+    display: none;
+  }
 }
 </style>
