@@ -6,13 +6,14 @@ import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
 import PostCard from '@/Components/PostCard.vue'
 import BookCard from '@/Components/BookCard.vue'
+import FacebookFollowCard from '@/Components/FacebookFollowCard.vue'
 
 const md = new MarkdownIt({ html:false, linkify:true, breaks:true })
 
 export default {
   name: 'Home',
   layout: AppLayout,
-  components: { Head, Link, PostCard, BookCard },
+  components: { Head, Link, PostCard, BookCard, FacebookFollowCard },
   props: {
     banners: Array,
     latest_posts: Array,
@@ -388,6 +389,18 @@ export default {
       </div>
     </section>
 
+    <!-- Follow me on Facebook -->
+    <FacebookFollowCard
+      v-if="($page.props.settings?.facebook_card?.enabled ?? true) && $page.props.settings?.social_links?.facebook"
+      :url="$page.props.settings?.social_links?.facebook"
+      :name="authorDetails?.name || 'সফিক রহমান (Shofiq Rahman)'"
+      :eyebrow="$page.props.settings?.facebook_card?.eyebrow || 'Follow me on Facebook'"
+      :description="$page.props.settings?.facebook_card?.description || ''"
+      :handle="$page.props.settings?.facebook_card?.handle || ''"
+      :button-text="$page.props.settings?.facebook_card?.button_text || 'ফেসবুকে ফলো করুন'"
+      :photo="authorDetails?.photo || null"
+    />
+
     <!-- CTA -->
     <section class="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-8 sm:py-12">
       <div class="rounded-md sm:rounded-xl bg-gradient-to-r from-zinc-100 to-indigo-50 border border-blue-100 sm:border-zinc-200 shadow-sm">
@@ -406,14 +419,11 @@ export default {
 </template>
 
 <style scoped>
-/* ---------- Full-bleed utility for true edge-to-edge ---------- */
+/* ---------- Banner container aligned cleanly with page width ---------- */
 .full-bleed {
   position: relative;
-  width: 100vw;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
+  width: 100%;
+  max-width: 100%;
 }
 
 /* Ticker Animation */

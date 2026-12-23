@@ -25,6 +25,13 @@ const settings = useForm({
     twitter: props.form?.social_links?.twitter ?? '',
     youtube: props.form?.social_links?.youtube ?? '',
   },
+  facebook_card: {
+    enabled: props.form?.facebook_card?.enabled ?? true,
+    eyebrow: props.form?.facebook_card?.eyebrow ?? 'Follow me on Facebook',
+    description: props.form?.facebook_card?.description ?? 'নতুন বই, লেখালেখি, বইমেলার খবর এবং আমার সাথে সরাসরি যুক্ত থাকতে ফেসবুকে ফলো করুন।',
+    handle: props.form?.facebook_card?.handle ?? '@shofiq.rahman.14',
+    button_text: props.form?.facebook_card?.button_text ?? 'ফেসবুকে ফলো করুন',
+  },
   logo: null,
   favicon: null,
 })
@@ -295,6 +302,78 @@ const sendTestEmail = () => {
                 </svg>
                 {{ settings.errors['social_links.youtube'] }}
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Facebook Follow Card Section -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <h2 class="text-lg font-semibold text-gray-900 flex items-center">
+              <svg class="w-5 h-5 text-[#1877F2] mr-2" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+              </svg>
+              Facebook Follow Card (Homepage)
+            </h2>
+            <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+              <input
+                v-model="settings.facebook_card.enabled"
+                type="checkbox"
+                class="rounded border-gray-300 text-zinc-900 focus:ring-zinc-900"
+              />
+              <span>হোমপেজে কার্ডটি দেখান</span>
+            </label>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 sm:p-6 bg-gray-50/70 rounded-xl border border-gray-200">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Label (Eyebrow)</label>
+              <input
+                v-model="settings.facebook_card.eyebrow"
+                type="text"
+                maxlength="80"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+                placeholder="Follow me on Facebook"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Handle / Username</label>
+              <input
+                v-model="settings.facebook_card.handle"
+                type="text"
+                maxlength="80"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+                placeholder="@shofiq.rahman.14"
+              />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Button Text</label>
+              <input
+                v-model="settings.facebook_card.button_text"
+                type="text"
+                maxlength="60"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+                placeholder="ফেসবুকে ফলো করুন"
+              />
+            </div>
+
+            <div class="flex items-end">
+              <p class="text-xs text-gray-500 leading-relaxed pb-2">
+                কার্ডের লিংকটি উপরের <strong>Social Links → Facebook</strong> ফিল্ড থেকে নেওয়া হবে।
+              </p>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+              <textarea
+                v-model="settings.facebook_card.description"
+                rows="2"
+                maxlength="300"
+                class="w-full border border-gray-300 rounded-lg px-4 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:border-zinc-900"
+                placeholder="নতুন বই, লেখালেখি, বইমেলার খবর এবং আমার সাথে সরাসরি যুক্ত থাকতে ফেসবুকে ফলো করুন।"
+              ></textarea>
             </div>
           </div>
         </div>

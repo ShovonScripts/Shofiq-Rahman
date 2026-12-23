@@ -70,7 +70,15 @@ export default {
     isActive(path) {
       const url = this.$page?.url || '/'
       const current = url.split(/[?#]/)[0] || '/'
-      return path === '/' ? current === '/' : current.startsWith(path)
+      if (path === '/') return current === '/'
+      if (path === '/blog') {
+        return current.startsWith('/blog') ||
+               current.startsWith('/lekha/') ||
+               current.startsWith('/category/') ||
+               current.startsWith('/genre/') ||
+               current.startsWith('/categories')
+      }
+      return current.startsWith(path)
     },
 
     toggleMobileMenu() {
@@ -178,7 +186,7 @@ export default {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-transparent text-ink transition-colors duration-200 relative z-[1]">
+  <div class="min-h-screen flex flex-col bg-transparent text-ink transition-colors duration-200 relative z-[1] overflow-x-clip">
     <!-- Global Meta Tags -->
     <Head>
       <meta name="keywords" :content="seo.meta_keywords" />
@@ -198,14 +206,14 @@ export default {
 
     <CommandPalette v-model="isCommandPaletteOpen" />
     <!-- Top Nav -->
-    <nav class="bg-[#f8f5ee]/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-50">
+    <nav class="w-full bg-[#f8f5ee]/95 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between h-16 gap-4">
           <!-- Brand -->
-          <div class="flex items-center">
-            <Link :href="route('home')" class="flex items-center gap-3 text-ink hover:opacity-90 focus-bangla rounded">
-              <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-10 w-auto object-contain" loading="lazy" />
-              <div v-else class="leading-tight">
+          <div class="flex items-center shrink-0">
+            <Link :href="route('home')" class="flex items-center gap-3 text-ink hover:opacity-90 focus-bangla rounded shrink-0">
+              <img v-if="brandLogo" :src="brandLogo" :alt="brandName" class="h-10 w-auto object-contain shrink-0" loading="lazy" />
+              <div v-else class="leading-tight whitespace-nowrap">
                 <span class="text-xl font-bold heading-bangla">{{ brandName }}</span>
                 <span class="block text-xs text-muted -mt-0.5 font-sans">লেখক ও সাহিত্যিক</span>
               </div>
@@ -213,14 +221,11 @@ export default {
           </div>
 
           <!-- Desktop Nav -->
-          <div class="hidden md:flex items-center gap-2">
+          <div class="hidden md:flex items-center gap-1 lg:gap-2 shrink-0">
             <template v-for="item in navItems" :key="item.path">
               <Link :href="item.href"
                     :data-active="isActive(item.path)"
-                    class="nav-link-bangla"
-                    :class="isActive(item.path)
-                      ? 'text-zinc-900 bg-zinc-100 shadow-inner'
-                      : 'text-gray-700 hover:text-zinc-900 hover:bg-gray-100'">
+                    class="nav-link-bangla">
                 {{ item.label }}
               </Link>
             </template>
@@ -432,7 +437,7 @@ export default {
     </div>
 
     <!-- Main -->
-    <main id="main-content" class="flex-1 max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 w-full">
+    <main id="main-content" class="flex-1 max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 w-full min-w-0">
       <slot />
     </main>
 

@@ -27,6 +27,14 @@ class SettingController extends Controller
             'youtube' => null,
         ]);
 
+        $fbCard = array_merge([
+            'enabled' => true,
+            'eyebrow' => 'Follow me on Facebook',
+            'description' => 'নতুন বই, লেখালেখি, বইমেলার খবর এবং আমার সাথে সরাসরি যুক্ত থাকতে ফেসবুকে ফলো করুন।',
+            'handle' => '@shofiq.rahman.14',
+            'button_text' => 'ফেসবুকে ফলো করুন',
+        ], Setting::getJson('facebook_card', []));
+
         return Inertia::render('Dashboard/Settings/Edit', [
             'form' => [
                 'site_name' => Setting::get('site_name', config('app.name')),
@@ -36,6 +44,7 @@ class SettingController extends Controller
                 'mail_from_name' => Setting::get('mail_from_name', config('mail.from.name')),
                 'mail_from_address' => Setting::get('mail_from_address', config('mail.from.address')),
                 'social_links' => $social,
+                'facebook_card' => $fbCard,
                 // previews (use asset() so they work in any env)
                 'site_logo_url' => ($url = Setting::get('site_logo_url')) ? (str_starts_with($url, 'http') ? $url : asset($url)) : null,
                 'site_favicon_url' => ($url = Setting::get('site_favicon_url')) ? (str_starts_with($url, 'http') ? $url : asset($url)) : null,
@@ -83,6 +92,12 @@ class SettingController extends Controller
             'social_links.twitter' => 'nullable|url',
             'social_links.youtube' => 'nullable|url',
 
+            'facebook_card.enabled' => 'nullable|boolean',
+            'facebook_card.eyebrow' => 'nullable|string|max:80',
+            'facebook_card.description' => 'nullable|string|max:300',
+            'facebook_card.handle' => 'nullable|string|max:80',
+            'facebook_card.button_text' => 'nullable|string|max:60',
+
             // Files
             'logo' => 'nullable|file|mimetypes:image/png,image/jpeg,image/webp|mimes:png,jpg,jpeg,webp|max:2048',
             'favicon' => 'nullable|file|mimetypes:image/png,image/jpeg,image/webp,image/x-icon|mimes:png,jpg,jpeg,webp,ico|max:1024',
@@ -103,6 +118,15 @@ class SettingController extends Controller
             'youtube' => data_get($data, 'social_links.youtube'),
         ];
         Setting::setJson('social_links', $socialJson);
+
+        // Save Facebook Follow Card settings
+        Setting::setJson('facebook_card', [
+            'enabled' => (bool) data_get($data, 'facebook_card.enabled', false),
+            'eyebrow' => trim((string) data_get($data, 'facebook_card.eyebrow', 'Follow me on Facebook')) ?: 'Follow me on Facebook',
+            'description' => trim((string) data_get($data, 'facebook_card.description', '')),
+            'handle' => trim((string) data_get($data, 'facebook_card.handle', '')),
+            'button_text' => trim((string) data_get($data, 'facebook_card.button_text', 'ফেসবুকে ফলো করুন')) ?: 'ফেসবুকে ফলো করুন',
+        ]);
 
         // === File uploads (storage/app/public/brand) ===
         if ($request->hasFile('logo')) {

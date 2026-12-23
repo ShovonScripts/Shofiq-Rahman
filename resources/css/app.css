@@ -32,7 +32,13 @@
    Base
 ────────────────────────────────────────── */
 @layer base {
-  html { direction: ltr; scroll-behavior: smooth; overflow-x: clip; }
+  html {
+    direction: ltr;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
 
   body {
     font-family: var(--font-body);
@@ -128,7 +134,7 @@
   /* Navigation */
   .nav-link-bangla {
     font-family: var(--font-body);
-    @apply px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 focus-visible:outline-none 
+    @apply px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-none 
            focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-1;
   }
   .nav-link-bangla[data-active="true"], .nav-link-bangla.active {

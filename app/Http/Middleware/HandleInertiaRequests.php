@@ -65,6 +65,17 @@ class HandleInertiaRequests extends Middleware
             $social = ['facebook' => null, 'twitter' => null, 'youtube' => null];
         }
 
+        $fbCardDefaults = [
+            'enabled' => true,
+            'eyebrow' => 'Follow me on Facebook',
+            'description' => 'নতুন বই, লেখালেখি, বইমেলার খবর এবং আমার সাথে সরাসরি যুক্ত থাকতে ফেসবুকে ফলো করুন।',
+            'handle' => '@shofiq.rahman.14',
+            'button_text' => 'ফেসবুকে ফলো করুন',
+        ];
+        $fbCardRaw = $s['facebook_card'] ?? null;
+        $fbCardDecoded = $fbCardRaw ? json_decode($fbCardRaw, true) : [];
+        $fbCard = array_merge($fbCardDefaults, is_array($fbCardDecoded) ? $fbCardDecoded : []);
+
         return array_merge(parent::share($request), [
             // ✅ Logged-in user info with role
             'auth' => [
@@ -112,6 +123,7 @@ class HandleInertiaRequests extends Middleware
                 'site_name' => $siteName,
                 'tagline' => $tagline,
                 'social_links' => $social,
+                'facebook_card' => $fbCard,
             ],
 
             // ✅ Brand (for Navbar/Footer etc.)
