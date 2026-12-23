@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Post;
+use App\Models\StatusUpdate;
 use Illuminate\Http\Request;
 
 class LikeController extends Controller
@@ -11,14 +12,16 @@ class LikeController extends Controller
     public function toggle(Request $request)
     {
         $data = $request->validate([
-            'type' => 'required|in:post,book',
+            'type' => 'required|in:post,book,status',
             'id' => 'required|integer',
         ]);
 
         $userId = $request->user()->id;
-        $model = $data['type'] === 'post'
-            ? Post::published()->findOrFail($data['id'])
-            : Book::published()->findOrFail($data['id']);
+        $model = match ($data['type']) {
+            'post' => Post::published()->findOrFail($data['id']),
+            'book' => Book::published()->findOrFail($data['id']),
+            default => StatusUpdate::published()->findOrFail($data['id']),
+        };
 
         $existing = $model->likes()->where('user_id', $userId)->first();
 

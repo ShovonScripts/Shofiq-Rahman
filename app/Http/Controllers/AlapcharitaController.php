@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuthorProfile;
 use App\Models\StatusUpdate;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,10 +16,16 @@ class AlapcharitaController extends Controller
             ->where('is_active', true)
             ->first(['name', 'pen_name', 'location', 'avatar_path', 'social_links']);
 
+        $userId = Auth::id();
+
         $updates = StatusUpdate::query()
             ->published()
             ->feedOrder()
-            ->with('author:id,name')
+            ->with([
+                'author:id,name',
+                'comments' => fn ($q) => $q->approved()->with('author:id,name')->latest()->limit(50),
+            ])
+            ->withCount('likes')
             ->paginate(12)
             ->withQueryString()
             ->through(fn (StatusUpdate $item) => [
@@ -31,6 +38,15 @@ class AlapcharitaController extends Controller
                 'published_human' => optional($item->published_at)->diffForHumans(),
                 'published_date' => optional($item->published_at)->format('d M Y, h:i A'),
                 'author_name' => $item->author->name ?? ($profile?->pen_name ?: 'সফিক রহমান'),
+                'likes_count' => (int) $item->likes_count,
+                'liked_by_me' => $userId ? $item->likes()->where('user_id', $userId)->exists() : false,
+                'comments' => $item->comments->map(fn ($c) => [
+                    'id' => $c->id,
+                    'body' => $c->body,
+                    'author' => $c->author->name ?? 'পাঠক',
+                    'user_id' => $c->user_id,
+                    'time' => $c->created_at->diffForHumans(),
+                ])->values(),
             ]);
 
         return Inertia::render('Alapcharita/Index', [

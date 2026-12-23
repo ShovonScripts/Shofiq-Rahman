@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\StatusUpdate;
 use Illuminate\Http\Request;
 
 class CommentController extends Controller
@@ -25,7 +26,7 @@ class CommentController extends Controller
         $this->authorize('create', Comment::class);
 
         $data = $request->validate([
-            'type' => 'required|in:post,book',
+            'type' => 'required|in:post,book,status',
             'id' => 'required|integer',
             'body' => 'required|string|min:2|max:3000',
             'website' => 'nullable|size:0', // honeypot
@@ -35,19 +36,24 @@ class CommentController extends Controller
             abort(403, 'Spam detected');
         }
 
-        $model = $data['type'] === 'post'
-            ? Post::published()->findOrFail($data['id'])
-            : Book::published()->findOrFail($data['id']);
+        $model = match ($data['type']) {
+            'post' => Post::published()->findOrFail($data['id']),
+            'book' => Book::published()->findOrFail($data['id']),
+            default => StatusUpdate::published()->findOrFail($data['id']),
+        };
+
+        $autoApprove = $data['type'] === 'status';
 
         $comment = $model->comments()->create([
             'user_id' => $request->user()->id,
             'body' => trim($data['body']),
-            'is_approved' => false, // moderation-ready
+            'is_approved' => $autoApprove,
         ]);
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
+                'auto_approved' => $autoApprove,
                 'comment' => [
                     'id' => $comment->id,
                     'body' => $comment->body,
@@ -58,7 +64,7 @@ class CommentController extends Controller
             ]);
         }
 
-        return back()->with('success', 'মন্তব্য যুক্ত হয়েছে। (মডারেশন অপেক্ষা)');
+        return back()->with('success', $autoApprove ? 'মন্তব্য প্রকাশ হয়েছে!' : 'মন্তব্য যুক্ত হয়েছে। (মডারেশন অপেক্ষা)');
     }
 
     /**

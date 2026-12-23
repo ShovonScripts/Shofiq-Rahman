@@ -33,6 +33,16 @@ class StatusUpdate extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function likes(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Like::class, 'likeable');
+    }
+
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable');
+    }
+
     public function getImageUrlAttribute(): ?string
     {
         return storage_url($this->image);

@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Book;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\StatusUpdate;
 use App\Models\User;
 
 class CommentPolicy
@@ -23,7 +24,7 @@ class CommentPolicy
     {
         $parent = $comment->commentable;
 
-        return $user->isAdmin() || (($parent instanceof Post || $parent instanceof Book)
+        return $user->isAdmin() || (($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate)
             && (int) $parent->user_id === (int) $user->id);
     }
 
@@ -34,14 +35,14 @@ class CommentPolicy
 
     public function delete(User $user, Comment $comment): bool
     {
-        if ($comment->user_id === $user->id) {
+        if ($user->isAdmin() || $comment->user_id === $user->id) {
             return true;
         }
 
         $ownerId = null;
         $parent = $comment->commentable;
 
-        if ($parent instanceof Post || $parent instanceof Book) {
+        if ($parent instanceof Post || $parent instanceof Book || $parent instanceof StatusUpdate) {
             $ownerId = $parent->user_id ?? null;
         }
 
