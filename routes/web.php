@@ -80,6 +80,23 @@ Route::model('link', BookPurchaseLink::class);
 |--------------------------------------------------------------------------
 */
 
+// Safe fallback for serving public storage files on shared hosts where symlinks are disabled
+Route::get('/storage/{path}', function (string $path) {
+    $clean = ltrim($path, '/');
+
+    abort_if(
+        $clean === '' || str_contains($clean, '..') || str_starts_with($clean, '.') || str_contains($clean, '/.'),
+        404
+    );
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    abort_unless($disk->exists($clean), 404);
+
+    return $disk->response($clean, null, [
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('path', '.*')->name('storage.serve');
+
 // Static pages
 Route::get('/about', [AboutController::class, 'show'])->name('about');
 
