@@ -59,7 +59,7 @@ const kpiCards = computed(() =>
       value: props.clickStats?.total ?? 0,
       sub: `${props.clickStats?.last_7_days ?? 0} in 7 days`,
       icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
-      link: route('dashboard.analytics.index'),
+      link: route('dashboard.analytics'),
     },
   ].filter((c) => c.value !== null)
 )
@@ -169,7 +169,7 @@ const statusClass = (status) => {
         </a>
         <Link
           v-if="props.roleFlags.is_admin"
-          :href="route('dashboard.analytics.index')"
+          :href="route('dashboard.analytics')"
           class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
         >
           Analytics
@@ -295,7 +295,7 @@ const statusClass = (status) => {
             <h2 class="text-sm font-semibold text-gray-900">Top Clicked Books (30 Days)</h2>
             <p class="text-xs text-gray-500">Purchase link clicks from readers</p>
           </div>
-          <Link :href="route('dashboard.analytics.index')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">Analytics →</Link>
+          <Link :href="route('dashboard.analytics')" class="text-xs font-medium text-gray-600 hover:text-zinc-900">Analytics →</Link>
         </div>
         <div class="p-5 flex-1">
           <div v-if="!(clickStats?.top_books?.length)" class="py-8 text-center text-sm text-gray-500">
