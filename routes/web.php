@@ -112,7 +112,7 @@ Route::get('/sitemap.xml', function () {
     $xml = Cache::remember('sitemap.xml', now()->addMinutes(60), function () use ($site) {
         $posts = Post::published()
             ->orderByDesc('published_at')
-            ->select('slug', 'updated_at', 'published_at')
+            ->select('title', 'slug', 'cover', 'updated_at', 'published_at')
             ->limit(5000)
             ->get();
 
@@ -120,7 +120,7 @@ Route::get('/sitemap.xml', function () {
 
         $books = Book::published()
             ->orderByDesc('created_at')
-            ->select('slug', 'updated_at')
+            ->select('title', 'slug', 'cover', 'updated_at')
             ->limit(500)
             ->get();
 
@@ -131,21 +131,76 @@ Route::get('/sitemap.xml', function () {
             ->limit(500)
             ->get();
 
+        $banners = \App\Models\HomeBanner::where('is_active', true)
+            ->select('title', 'image')
+            ->get();
+
+        $profile = \App\Models\AuthorProfile::where('is_active', true)
+            ->first(['name', 'pen_name', 'avatar_path', 'cover_path']);
+
+        $statusImages = \App\Models\StatusUpdate::published()
+            ->whereNotNull('image')
+            ->orderByDesc('published_at')
+            ->limit(200)
+            ->get(['content', 'image']);
+
         $items = [];
-        $add = function (string $loc, ?string $lastmod = null, string $changefreq = 'weekly', string $priority = '0.7') use (&$items) {
+        $buildImages = function (array $images): string {
+            $xml = '';
+            foreach ($images as $img) {
+                $loc = $img['loc'] ?? null;
+                if (! $loc) {
+                    continue;
+                }
+                $title = trim((string) ($img['title'] ?? ''));
+                $xml .= '<image:image><image:loc>'.e($loc).'</image:loc>';
+                if ($title !== '') {
+                    $xml .= '<image:title>'.e(mb_substr($title, 0, 140)).'</image:title>';
+                }
+                $xml .= '</image:image>';
+            }
+
+            return $xml;
+        };
+
+        $add = function (string $loc, ?string $lastmod = null, string $changefreq = 'weekly', string $priority = '0.7', array $images = []) use (&$items, $buildImages) {
             $locEsc = e($loc);
             $last = $lastmod ? '<lastmod>'.e($lastmod).'</lastmod>' : '';
-            $items[] = "<url><loc>{$locEsc}</loc>{$last}<changefreq>{$changefreq}</changefreq><priority>{$priority}</priority></url>";
+            $imgs = $buildImages($images);
+            $items[] = "<url><loc>{$locEsc}</loc>{$last}<changefreq>{$changefreq}</changefreq><priority>{$priority}</priority>{$imgs}</url>";
         };
 
         $nowIso = now()->toAtomString();
-        $add("{$site}/", $nowIso, 'daily', '1.0');
-        $add("{$site}/about", $nowIso, 'monthly', '0.3');
-        $add("{$site}/contact", $nowIso, 'monthly', '0.3');
+
+        $homeImages = [];
+        foreach ($banners as $banner) {
+            if ($banner->image_url) {
+                $homeImages[] = ['loc' => $banner->image_url, 'title' => $banner->title ?: 'সফিক রহমান ব্যানার'];
+            }
+        }
+        $add("{$site}/", $nowIso, 'daily', '1.0', $homeImages);
+
+        $aboutImages = [];
+        if ($profile?->avatar_url) {
+            $aboutImages[] = ['loc' => $profile->avatar_url, 'title' => $profile->pen_name ?: $profile->name];
+        }
+        if ($profile?->cover_url) {
+            $aboutImages[] = ['loc' => $profile->cover_url, 'title' => ($profile->pen_name ?: $profile->name).' কভার'];
+        }
+        $add("{$site}/about", $nowIso, 'monthly', '0.5', $aboutImages);
+
+        $alapImages = [];
+        foreach ($statusImages as $si) {
+            if ($si->image_url) {
+                $alapImages[] = ['loc' => $si->image_url, 'title' => $si->content ? mb_substr(strip_tags($si->content), 0, 100) : 'আলাপচারিতা'];
+            }
+        }
+        $add("{$site}/alapcharita", $nowIso, 'daily', '0.8', $alapImages);
+
+        $add("{$site}/contact", $nowIso, 'monthly', '0.4');
         $add("{$site}/blog", $nowIso, 'daily', '0.8');
-        $add("{$site}/alapcharita", $nowIso, 'daily', '0.8');
         $add("{$site}/series", $nowIso, 'weekly', '0.7');
-        $add("{$site}/books", $nowIso, 'weekly', '0.7');
+        $add("{$site}/books", $nowIso, 'weekly', '0.8');
         $add("{$site}/categories", $nowIso, 'weekly', '0.6');
 
         foreach ($seriesList as $s) {
@@ -158,12 +213,14 @@ Route::get('/sitemap.xml', function () {
 
         foreach ($posts as $p) {
             $last = optional($p->updated_at ?? $p->published_at)->toAtomString();
-            $add("{$site}/lekha/{$p->slug}", $last, 'weekly', '0.8');
+            $pImages = $p->cover_url ? [['loc' => $p->cover_url, 'title' => $p->title]] : [];
+            $add("{$site}/lekha/{$p->slug}", $last, 'weekly', '0.8', $pImages);
         }
 
         foreach ($books as $b) {
             $last = optional($b->updated_at)->toAtomString();
-            $add($site.route('books.show', ['slug' => $b->slug], false), $last, 'monthly', '0.6');
+            $bImages = $b->cover_url ? [['loc' => $b->cover_url, 'title' => $b->title]] : [];
+            $add($site.route('books.show', ['slug' => $b->slug], false), $last, 'monthly', '0.7', $bImages);
         }
 
         foreach ($genres as $g) {
@@ -171,7 +228,7 @@ Route::get('/sitemap.xml', function () {
         }
 
         return '<?xml version="1.0" encoding="UTF-8"?>'
-            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
             .implode('', $items)
             .'</urlset>';
     });
