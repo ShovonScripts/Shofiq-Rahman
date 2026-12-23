@@ -116,7 +116,12 @@ export default {
     },
 
     isActive(path) {
-      return this.currentRoute === path || this.currentRoute.startsWith(path + '/')
+      const current = (this.currentRoute || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/'
+      const target = (path || '/').replace(/\/+$/, '') || '/'
+      if (target === '/dashboard' || target === '/dashboard/about') {
+        return current === target
+      }
+      return current === target || current.startsWith(target + '/')
     },
 
     logout() {
