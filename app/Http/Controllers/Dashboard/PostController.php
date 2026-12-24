@@ -43,7 +43,8 @@ class PostController extends Controller
         $q = trim((string) $request->query('q', ''));
         $status = trim((string) $request->query('status', ''));
 
-        $posts = Post::where('user_id', $userId)
+        $posts = Post::query()
+            ->when(! Auth::user()->isAdmin(), fn ($query) => $query->where('user_id', $userId))
             ->with('categories:id,name')
             ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub->where('title', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%")))
             ->when(in_array($status, ['draft', 'published', 'scheduled'], true), fn ($query) => $query->where('status', $status))

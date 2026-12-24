@@ -9,7 +9,7 @@ class BookPolicy
 {
     public function view(User $user, Book $book): bool
     {
-        return $book->user_id === $user->id;
+        return $user->isAdmin() || $book->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -19,11 +19,11 @@ class BookPolicy
 
     public function update(User $user, Book $book): bool
     {
-        return $book->user_id === $user->id;
+        return $user->isAdmin() || $book->user_id === $user->id;
     }
 
     public function delete(User $user, Book $book): bool
     {
-        return $book->user_id === $user->id;
+        return $user->isAdmin() || $book->user_id === $user->id;
     }
 }

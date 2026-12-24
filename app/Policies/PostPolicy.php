@@ -10,7 +10,7 @@ class PostPolicy
     /** যে কেউ নিজের পোস্ট লিস্ট/শো দেখতে পারবে, ভিউ পাবলিক রাউটেই কন্ট্রোল করা আছে */
     public function view(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        return $user->isAdmin() || $post->user_id === $user->id;
     }
 
     public function create(User $user): bool
@@ -20,16 +20,16 @@ class PostPolicy
 
     public function update(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        return $user->isAdmin() || $post->user_id === $user->id;
     }
 
     public function delete(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        return $user->isAdmin() || $post->user_id === $user->id;
     }
 
     public function toggle(User $user, Post $post): bool
     {
-        return $post->user_id === $user->id;
+        return $user->isAdmin() || $post->user_id === $user->id;
     }
 }

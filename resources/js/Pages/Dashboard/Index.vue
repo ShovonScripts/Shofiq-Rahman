@@ -408,7 +408,7 @@ const statusClass = (status) => {
                 </td>
                 <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(p.created_at) }}</td>
                 <td class="px-5 py-3 text-right">
-                  <Link v-if="p.user_id === user?.id" :href="route('dashboard.posts.edit', p.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
+                  <Link v-if="props.roleFlags.is_admin || p.user_id === user?.id" :href="route('dashboard.posts.edit', p.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
                 </td>
               </tr>
             </tbody>
@@ -441,7 +441,7 @@ const statusClass = (status) => {
                 </td>
                 <td class="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">{{ fmt(b.created_at) }}</td>
                 <td class="px-5 py-3 text-right">
-                  <Link v-if="b.user_id === user?.id" :href="route('dashboard.books.edit', b.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
+                  <Link v-if="props.roleFlags.is_admin || b.user_id === user?.id" :href="route('dashboard.books.edit', b.id)" class="text-xs font-medium text-zinc-900 hover:underline">Edit</Link>
                 </td>
               </tr>
             </tbody>

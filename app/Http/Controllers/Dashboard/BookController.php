@@ -36,7 +36,8 @@ class BookController extends Controller
         $q = trim((string) $request->query('q', ''));
         $status = trim((string) $request->query('status', ''));
 
-        $books = Book::where('user_id', Auth::id())
+        $books = Book::query()
+            ->when(! Auth::user()->isAdmin(), fn ($query) => $query->where('user_id', Auth::id()))
             ->with(['author:id,name', 'genres:id,name'])
             ->when($q !== '', fn ($query) => $query->where(fn ($sub) => $sub->where('title', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%")))
             ->when(in_array($status, ['draft', 'published'], true), fn ($query) => $query->where('status', $status))

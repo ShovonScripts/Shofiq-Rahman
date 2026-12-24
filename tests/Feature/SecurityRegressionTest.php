@@ -31,7 +31,7 @@ class SecurityRegressionTest extends TestCase
         $this->assertSame('123456789', Setting::get('facebook_pixel_id'));
     }
 
-    public function test_every_book_link_mutation_requires_ownership_even_for_admins(): void
+    public function test_book_link_mutations_require_ownership_for_authors_but_allow_admins(): void
     {
         $owner = $this->authorUser();
         $book = Book::factory()->create(['user_id' => $owner->id]);
@@ -44,15 +44,18 @@ class SecurityRegressionTest extends TestCase
             ['patch', route('dashboard.books.links.bump', [$book, $link, 'up'])],
         ];
 
-        foreach ([$this->authorUser(), $this->adminUser()] as $other) {
-            $this->actingAs($other);
-            foreach ($endpoints as [$method, $url]) {
-                $this->$method($url, ['label' => 'Changed', 'url' => 'https://example.com/changed'])
-                    ->assertForbidden();
-            }
+        $this->actingAs($this->authorUser());
+        foreach ($endpoints as [$method, $url]) {
+            $this->$method($url, ['label' => 'Changed', 'url' => 'https://example.com/changed'])
+                ->assertForbidden();
         }
         $this->assertSame('https://example.com/original', $link->fresh()->url);
         $this->assertSame(1, $book->purchaseLinks()->count());
+
+        $this->actingAs($this->adminUser())->put(route('dashboard.books.links.update', [$book, $link]), [
+            'label' => 'Admin Updated', 'url' => 'https://example.com/admin-updated',
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('Admin Updated', $link->fresh()->label);
 
         $this->actingAs($owner)->put(route('dashboard.books.links.update', [$book, $link]), [
             'label' => 'Updated', 'url' => 'https://example.com/updated',
